@@ -39,7 +39,7 @@ export function MapView({
 
   const { MapContainer, TileLayer, Marker, Popup, L, Cluster } = Comp;
 
-  const center: [number, number] = [12.9716, 77.6010];
+  const center: [number, number] = [12.95, 77.62];
 
   const makeIcon = (tone: "pass" | "warn" | "fail", grade: string, active: boolean) =>
     L.divIcon({
@@ -57,7 +57,7 @@ export function MapView({
     });
 
   return (
-    <MapContainer center={center} zoom={12} className="h-full w-full" zoomControl={true}>
+    <MapContainer center={center} zoom={13} className="h-full w-full" zoomControl={true}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
         url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
