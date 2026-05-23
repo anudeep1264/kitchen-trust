@@ -20,6 +20,7 @@ export type Database = {
           hygiene_grade: string
           id: string
           inspection_date: string
+          last_chemical_audit: string | null
           restaurant_id: string
           score_percentage: number
           status: string
@@ -30,6 +31,7 @@ export type Database = {
           hygiene_grade: string
           id?: string
           inspection_date: string
+          last_chemical_audit?: string | null
           restaurant_id: string
           score_percentage: number
           status: string
@@ -40,6 +42,7 @@ export type Database = {
           hygiene_grade?: string
           id?: string
           inspection_date?: string
+          last_chemical_audit?: string | null
           restaurant_id?: string
           score_percentage?: number
           status?: string
@@ -58,26 +61,32 @@ export type Database = {
       platform_listings: {
         Row: {
           app_rating: number
+          app_review_count: number
           created_at: string
           external_store_id: string
           id: string
           platform_name: string
+          price_bucket: string
           restaurant_id: string
         }
         Insert: {
           app_rating: number
+          app_review_count?: number
           created_at?: string
           external_store_id: string
           id?: string
           platform_name: string
+          price_bucket?: string
           restaurant_id: string
         }
         Update: {
           app_rating?: number
+          app_review_count?: number
           created_at?: string
           external_store_id?: string
           id?: string
           platform_name?: string
+          price_bucket?: string
           restaurant_id?: string
         }
         Relationships: [

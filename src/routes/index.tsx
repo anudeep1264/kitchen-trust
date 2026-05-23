@@ -24,6 +24,7 @@ function Dashboard() {
     onlyClean: false,
     activeViolations: false,
     highRated: false,
+    cloudKitchen: false,
   });
 
   useEffect(() => {
@@ -39,6 +40,7 @@ function Dashboard() {
       if (filters.onlyClean && r.inspection?.status !== "Passed") return false;
       if (filters.activeViolations && !(r.inspection && r.inspection.violations.length > 0)) return false;
       if (filters.highRated && r.avg_rating < 4) return false;
+      if (filters.cloudKitchen && !r.cloud_kitchen) return false;
       return true;
     });
   }, [data, filters]);
@@ -56,7 +58,7 @@ function Dashboard() {
         <div className="absolute top-4 left-4 z-[500] bg-card/90 backdrop-blur border border-border rounded-lg px-3 py-2 text-xs flex items-center gap-3 shadow-lg">
           <Legend color="bg-success" label="Passed" />
           <Legend color="bg-warning" label="Notice" />
-          <Legend color="bg-danger" label="Sealed" />
+          <Legend color="bg-danger" label="Suspended / Sealed" />
         </div>
       </main>
       <Sidebar
