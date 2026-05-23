@@ -1,4 +1,4 @@
-import { X, Star, Clock, AlertOctagon, ShieldCheck, FileWarning, Truck } from "lucide-react";
+import { X, Star, Clock, AlertOctagon, ShieldCheck, FileWarning, Truck, Cloud, FlaskConical } from "lucide-react";
 import type { Restaurant } from "@/lib/kitchen-data";
 import { StatusBadge } from "./Sidebar";
 
@@ -7,6 +7,7 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
   const r = restaurant;
   const ins = r.inspection;
   const daysAgo = ins ? Math.floor((Date.now() - new Date(ins.inspection_date).getTime()) / 86400000) : null;
+  const auditDate = ins?.last_chemical_audit ? new Date(ins.last_chemical_audit).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : null;
 
   return (
     <div className="fixed inset-0 z-[1000] flex justify-end pointer-events-none">
@@ -21,7 +22,15 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
             <p className="text-xs text-muted-foreground">{r.registered_name}</p>
             <h2 className="text-xl font-semibold">{r.display_name}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">{r.street_address}</p>
-            <p className="text-[11px] text-muted-foreground mt-1">FSSAI · {r.fssai_license_number}</p>
+            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+              <span className="text-[11px] text-muted-foreground">FSSAI · {r.fssai_license_number}</span>
+              <span className="text-[11px] font-semibold text-foreground">{r.price_bucket}</span>
+              {r.cloud_kitchen && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border bg-primary/15 text-primary border-primary/30">
+                  <Cloud className="h-3 w-3" /> Cloud Kitchen
+                </span>
+              )}
+            </div>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-accent">
             <X className="h-5 w-5" />
@@ -39,12 +48,15 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
                 <span className="text-3xl font-bold tabular-nums">{r.avg_rating || "—"}</span>
                 <Star className="h-4 w-4 fill-warning text-warning" />
               </div>
-              <p className="text-xs text-muted-foreground">Avg user rating</p>
+              <p className="text-xs text-muted-foreground">Avg rating · {r.total_reviews.toLocaleString("en-IN")} reviews</p>
             </div>
             <div className="space-y-2">
               {r.listings.map((l) => (
                 <div key={l.platform_name} className="flex justify-between items-center text-sm py-1.5 border-b border-border last:border-0">
-                  <span className="font-medium">{l.platform_name}</span>
+                  <div>
+                    <div className="font-medium">{l.platform_name}</div>
+                    <div className="text-[10px] text-muted-foreground">{l.app_review_count.toLocaleString("en-IN")} reviews · {l.price_bucket}</div>
+                  </div>
                   <span className="flex items-center gap-1 text-warning">
                     <Star className="h-3 w-3 fill-warning" /> {l.app_rating.toFixed(1)}
                   </span>
@@ -77,6 +89,10 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
                 <span className="text-muted-foreground">Last inspected</span>
                 <span>{daysAgo !== null ? `${daysAgo}d ago` : "—"}</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground flex items-center gap-1"><FlaskConical className="h-3 w-3" /> Chemical audit</span>
+                <span>{auditDate ?? "—"}</span>
+              </div>
             </div>
           </section>
         </div>
@@ -101,9 +117,9 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
           )}
         </section>
 
-        {ins?.status === "Sealed" && (
+        {(ins?.status === "Sealed" || ins?.status === "Suspended") && (
           <div className="mx-6 mb-6 rounded-lg border border-danger/40 bg-danger/15 p-4">
-            <p className="text-sm font-semibold text-danger">⚠ This kitchen has been sealed by health authorities.</p>
+            <p className="text-sm font-semibold text-danger">⚠ This kitchen has been {ins.status.toLowerCase()} by health authorities.</p>
             <p className="text-xs text-danger/80 mt-1">It may still be listed and accepting orders on delivery apps.</p>
           </div>
         )}
