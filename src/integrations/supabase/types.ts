@@ -14,7 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      health_inspections: {
+        Row: {
+          created_at: string
+          hygiene_grade: string
+          id: string
+          inspection_date: string
+          restaurant_id: string
+          score_percentage: number
+          status: string
+          violations: string[]
+        }
+        Insert: {
+          created_at?: string
+          hygiene_grade: string
+          id?: string
+          inspection_date: string
+          restaurant_id: string
+          score_percentage: number
+          status: string
+          violations?: string[]
+        }
+        Update: {
+          created_at?: string
+          hygiene_grade?: string
+          id?: string
+          inspection_date?: string
+          restaurant_id?: string
+          score_percentage?: number
+          status?: string
+          violations?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "health_inspections_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_listings: {
+        Row: {
+          app_rating: number
+          created_at: string
+          external_store_id: string
+          id: string
+          platform_name: string
+          restaurant_id: string
+        }
+        Insert: {
+          app_rating: number
+          created_at?: string
+          external_store_id: string
+          id?: string
+          platform_name: string
+          restaurant_id: string
+        }
+        Update: {
+          app_rating?: number
+          created_at?: string
+          external_store_id?: string
+          id?: string
+          platform_name?: string
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_listings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurants: {
+        Row: {
+          created_at: string
+          display_name: string
+          fssai_license_number: string
+          id: string
+          latitude: number
+          longitude: number
+          registered_name: string
+          street_address: string
+        }
+        Insert: {
+          created_at?: string
+          display_name: string
+          fssai_license_number: string
+          id?: string
+          latitude: number
+          longitude: number
+          registered_name: string
+          street_address: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          fssai_license_number?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          registered_name?: string
+          street_address?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
