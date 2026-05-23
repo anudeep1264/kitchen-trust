@@ -58,7 +58,7 @@ function Dashboard() {
         <div className="absolute top-4 left-4 z-[500] bg-card/90 backdrop-blur border border-border rounded-lg px-3 py-2 text-xs flex items-center gap-3 shadow-lg">
           <Legend color="bg-success" label="Passed" />
           <Legend color="bg-warning" label="Notice" />
-          <Legend color="bg-danger" label="Sealed" />
+          <Legend color="bg-danger" label="Suspended / Sealed" />
         </div>
       </main>
       <Sidebar
