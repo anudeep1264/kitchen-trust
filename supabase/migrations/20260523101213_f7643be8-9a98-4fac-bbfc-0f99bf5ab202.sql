@@ -1,0 +1,2 @@
+ALTER TABLE public.health_inspections DROP CONSTRAINT IF EXISTS health_inspections_status_check;
+ALTER TABLE public.health_inspections ADD CONSTRAINT health_inspections_status_check CHECK (status IN ('Passed','Notice Issued','Suspended','Sealed'));
