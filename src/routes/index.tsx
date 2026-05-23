@@ -24,6 +24,7 @@ function Dashboard() {
     onlyClean: false,
     activeViolations: false,
     highRated: false,
+    cloudKitchen: false,
   });
 
   useEffect(() => {
@@ -39,6 +40,7 @@ function Dashboard() {
       if (filters.onlyClean && r.inspection?.status !== "Passed") return false;
       if (filters.activeViolations && !(r.inspection && r.inspection.violations.length > 0)) return false;
       if (filters.highRated && r.avg_rating < 4) return false;
+      if (filters.cloudKitchen && !r.cloud_kitchen) return false;
       return true;
     });
   }, [data, filters]);

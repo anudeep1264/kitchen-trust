@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Search, ShieldCheck, AlertTriangle, Star, MapPin } from "lucide-react";
+import { Search, ShieldCheck, AlertTriangle, Star, MapPin, Cloud } from "lucide-react";
 import type { Restaurant } from "@/lib/kitchen-data";
 import { pinTone } from "@/lib/kitchen-data";
 
@@ -8,6 +8,7 @@ export interface Filters {
   onlyClean: boolean;
   activeViolations: boolean;
   highRated: boolean;
+  cloudKitchen: boolean;
 }
 
 export function Sidebar({
@@ -28,8 +29,9 @@ export function Sidebar({
   const stats = useMemo(() => {
     const total = all.length;
     const clean = all.filter((r) => r.inspection?.status === "Passed").length;
-    const closed = all.filter((r) => r.inspection?.status === "Sealed").length;
-    return { total, clean, closed, cleanPct: total ? Math.round((clean / total) * 100) : 0 };
+    const closed = all.filter((r) => r.inspection?.status === "Sealed" || r.inspection?.status === "Suspended").length;
+    const cloud = all.filter((r) => r.cloud_kitchen).length;
+    return { total, clean, closed, cloud, cleanPct: total ? Math.round((clean / total) * 100) : 0 };
   }, [all]);
 
   return (
@@ -39,14 +41,15 @@ export function Sidebar({
           <div className="h-8 w-8 rounded-md bg-primary text-primary-foreground grid place-items-center font-bold">K</div>
           <div>
             <h1 className="text-lg font-semibold leading-tight">KitchenTrust</h1>
-            <p className="text-xs text-muted-foreground">Bangalore · Hygiene × Delivery intelligence</p>
+            <p className="text-xs text-muted-foreground">Bengaluru · Hygiene × Delivery intelligence</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 mt-4">
+        <div className="grid grid-cols-4 gap-2 mt-4">
           <StatCard label="Tracked" value={stats.total.toString()} />
           <StatCard label="Clean" value={`${stats.cleanPct}%`} tone="success" />
-          <StatCard label="Sealed" value={stats.closed.toString()} tone="danger" />
+          <StatCard label="Closed" value={stats.closed.toString()} tone="danger" />
+          <StatCard label="Cloud" value={stats.cloud.toString()} />
         </div>
       </header>
 
@@ -79,6 +82,12 @@ export function Sidebar({
             icon={<Star className="h-3.5 w-3.5" />}
             label="4+ rated"
           />
+          <Toggle
+            active={filters.cloudKitchen}
+            onClick={() => setFilters({ ...filters, cloudKitchen: !filters.cloudKitchen })}
+            icon={<Cloud className="h-3.5 w-3.5" />}
+            label="Cloud kitchens"
+          />
         </div>
       </div>
 
@@ -110,8 +119,14 @@ export function Sidebar({
                     <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
                       <MapPin className="h-3 w-3" /> {r.street_address}
                     </p>
-                    <p className="text-xs mt-1">
+                    <p className="text-xs mt-1 flex items-center gap-1.5 flex-wrap">
                       <StatusBadge status={r.inspection?.status ?? "Unknown"} />
+                      <span className="text-[10px] text-muted-foreground">{r.price_bucket}</span>
+                      {r.cloud_kitchen && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded border bg-primary/15 text-primary border-primary/30">
+                          <Cloud className="h-2.5 w-2.5" /> Cloud Kitchen
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -156,6 +171,7 @@ export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     Passed: "bg-success/15 text-success border-success/30",
     "Notice Issued": "bg-warning/15 text-warning border-warning/30",
+    Suspended: "bg-danger/15 text-danger border-danger/30",
     Sealed: "bg-danger/15 text-danger border-danger/30",
   };
   const cls = map[status] ?? "bg-muted text-muted-foreground border-border";
