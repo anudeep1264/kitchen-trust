@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @custom-variant dark (&:is(.dark *));
 
@@ -35,35 +36,39 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
+  --color-hairline: var(--hairline);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.16 0.018 250);
+  --radius: 0.5rem;
+  /* Deep graphite / matte black — Bloomberg/Datadog feel */
+  --background: oklch(0.13 0.012 250);
   --foreground: oklch(0.97 0.005 250);
-  --card: oklch(0.21 0.02 250);
+  --card: oklch(0.17 0.014 250);
   --card-foreground: oklch(0.97 0.005 250);
-  --popover: oklch(0.21 0.02 250);
+  --popover: oklch(0.17 0.014 250);
   --popover-foreground: oklch(0.97 0.005 250);
-  --primary: oklch(0.78 0.16 175);
-  --primary-foreground: oklch(0.15 0.02 250);
-  --secondary: oklch(0.27 0.02 250);
+  --primary: oklch(0.82 0.18 175);
+  --primary-foreground: oklch(0.12 0.02 250);
+  --secondary: oklch(0.22 0.016 250);
   --secondary-foreground: oklch(0.97 0.005 250);
-  --muted: oklch(0.24 0.018 250);
-  --muted-foreground: oklch(0.68 0.02 250);
-  --accent: oklch(0.3 0.03 250);
+  --muted: oklch(0.2 0.014 250);
+  --muted-foreground: oklch(0.65 0.018 250);
+  --accent: oklch(0.24 0.018 250);
   --accent-foreground: oklch(0.97 0.005 250);
-  --destructive: oklch(0.62 0.22 25);
+  --destructive: oklch(0.65 0.24 25);
   --destructive-foreground: oklch(0.98 0.005 250);
-  --border: oklch(0.3 0.02 250);
-  --input: oklch(0.27 0.02 250);
-  --ring: oklch(0.78 0.16 175);
-  --success: oklch(0.72 0.18 155);
-  --success-foreground: oklch(0.15 0.02 250);
-  --warning: oklch(0.78 0.17 65);
-  --warning-foreground: oklch(0.15 0.02 250);
-  --danger: oklch(0.65 0.24 25);
+  --border: oklch(0.26 0.014 250);
+  --hairline: oklch(0.26 0.014 250 / 60%);
+  --input: oklch(0.2 0.014 250);
+  --ring: oklch(0.82 0.18 175);
+  --success: oklch(0.78 0.18 155);
+  --success-foreground: oklch(0.13 0.02 250);
+  --warning: oklch(0.82 0.17 75);
+  --warning-foreground: oklch(0.13 0.02 250);
+  --danger: oklch(0.7 0.24 25);
   --danger-foreground: oklch(0.98 0.005 250);
 }
 
@@ -74,47 +79,65 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
+  .font-mono { font-family: var(--font-mono); }
 }
 
-/* Leaflet dark theme tweaks */
+/* Hairline border util */
+.border-hairline { border-color: var(--hairline) !important; }
+
+/* Leaflet dark theme */
 .leaflet-container {
-  background: oklch(0.18 0.018 250);
+  background: oklch(0.11 0.012 250);
   font-family: var(--font-sans);
 }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {
   background: var(--card);
   color: var(--card-foreground);
+  border: 1px solid var(--hairline);
   border-radius: 0.5rem;
-  box-shadow: 0 8px 24px oklch(0 0 0 / 40%);
+  box-shadow: 0 12px 30px oklch(0 0 0 / 60%);
 }
 .leaflet-control-attribution {
-  background: oklch(0.21 0.02 250 / 80%) !important;
-  color: oklch(0.65 0.02 250) !important;
+  background: oklch(0.17 0.014 250 / 80%) !important;
+  color: oklch(0.6 0.02 250) !important;
 }
 .leaflet-control-attribution a { color: var(--primary) !important; }
 .leaflet-control-zoom a {
   background: var(--card) !important;
   color: var(--foreground) !important;
-  border-color: var(--border) !important;
+  border-color: var(--hairline) !important;
 }
 
+/* Neon pins */
 .kt-pin {
   display: flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 999px;
-  border: 2px solid white;
-  box-shadow: 0 2px 8px oklch(0 0 0 / 50%);
+  border: 1.5px solid oklch(1 0 0 / 90%);
   color: white; font-weight: 700; font-size: 12px;
+  font-family: var(--font-mono);
 }
-.kt-pin-pass { background: oklch(0.62 0.18 155); }
-.kt-pin-warn { background: oklch(0.7 0.17 65); }
-.kt-pin-fail { background: oklch(0.6 0.24 25); }
+.kt-pin-pass { background: oklch(0.65 0.2 155); box-shadow: 0 0 12px oklch(0.65 0.2 155 / 70%); }
+.kt-pin-warn { background: oklch(0.72 0.17 75); box-shadow: 0 0 12px oklch(0.72 0.17 75 / 70%); }
+.kt-pin-fail { background: oklch(0.62 0.24 25); box-shadow: 0 0 14px oklch(0.62 0.24 25 / 80%); }
 
 .kt-cluster {
   display:flex;align-items:center;justify-content:center;
   width:40px;height:40px;border-radius:999px;
-  background: oklch(0.78 0.16 175 / 90%);
-  color: oklch(0.15 0.02 250);
-  font-weight: 700; border: 2px solid white;
-  box-shadow: 0 2px 10px oklch(0 0 0 / 50%);
+  background: oklch(0.82 0.18 175 / 90%);
+  color: oklch(0.13 0.02 250);
+  font-weight: 700; border: 2px solid oklch(1 0 0 / 80%);
+  font-family: var(--font-mono);
+  box-shadow: 0 0 16px oklch(0.82 0.18 175 / 60%);
+}
+
+/* Pulsing critical-gap border for cards */
+@keyframes kt-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 oklch(0.65 0.24 25 / 60%); }
+  50%      { box-shadow: 0 0 0 6px oklch(0.65 0.24 25 / 0%); }
+}
+.kt-pulse {
+  animation: kt-pulse 1.8s ease-in-out infinite;
+  border-color: oklch(0.65 0.24 25 / 70%) !important;
 }

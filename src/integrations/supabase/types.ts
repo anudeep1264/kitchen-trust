@@ -14,6 +14,74 @@ export type Database = {
   }
   public: {
     Tables: {
+      cities: {
+        Row: {
+          city_name: string
+          country: string
+          created_at: string
+          default_latitude: number
+          default_longitude: number
+          id: number
+          map_zoom_level: number
+          slug: string
+        }
+        Insert: {
+          city_name: string
+          country: string
+          created_at?: string
+          default_latitude: number
+          default_longitude: number
+          id?: number
+          map_zoom_level?: number
+          slug: string
+        }
+        Update: {
+          city_name?: string
+          country?: string
+          created_at?: string
+          default_latitude?: number
+          default_longitude?: number
+          id?: number
+          map_zoom_level?: number
+          slug?: string
+        }
+        Relationships: []
+      }
+      google_reviews_analysis: {
+        Row: {
+          created_at: string
+          flagged_cleanliness_keywords: string[]
+          id: number
+          restaurant_id: string
+          sample_review_text: string
+          sentiment_discrepancy_weight: number
+        }
+        Insert: {
+          created_at?: string
+          flagged_cleanliness_keywords?: string[]
+          id?: number
+          restaurant_id: string
+          sample_review_text: string
+          sentiment_discrepancy_weight?: number
+        }
+        Update: {
+          created_at?: string
+          flagged_cleanliness_keywords?: string[]
+          id?: number
+          restaurant_id?: string
+          sample_review_text?: string
+          sentiment_discrepancy_weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_reviews_analysis_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       health_inspections: {
         Row: {
           created_at: string
@@ -101,36 +169,56 @@ export type Database = {
       }
       restaurants: {
         Row: {
+          aggregate_hygiene_score: number | null
+          city_id: number | null
           created_at: string
           display_name: string
           fssai_license_number: string
+          google_place_id: string | null
           id: string
           latitude: number
           longitude: number
+          overall_google_rating: number | null
           registered_name: string
           street_address: string
         }
         Insert: {
+          aggregate_hygiene_score?: number | null
+          city_id?: number | null
           created_at?: string
           display_name: string
           fssai_license_number: string
+          google_place_id?: string | null
           id?: string
           latitude: number
           longitude: number
+          overall_google_rating?: number | null
           registered_name: string
           street_address: string
         }
         Update: {
+          aggregate_hygiene_score?: number | null
+          city_id?: number | null
           created_at?: string
           display_name?: string
           fssai_license_number?: string
+          google_place_id?: string | null
           id?: string
           latitude?: number
           longitude?: number
+          overall_google_rating?: number | null
           registered_name?: string
           street_address?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "restaurants_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
