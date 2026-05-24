@@ -10,6 +10,31 @@ export function isCloudKitchen(r: { street_address: string; display_name?: strin
   return CLOUD_KITCHEN_KEYWORDS.some((k) => hay.includes(k));
 }
 
+export interface City {
+  id: number;
+  slug: string;
+  city_name: string;
+  country: string;
+  default_latitude: number;
+  default_longitude: number;
+  map_zoom_level: number;
+}
+
+export interface InspectionPoint {
+  inspection_date: string;
+  score_percentage: number;
+  hygiene_grade: Grade;
+  status: Status;
+  violations: string[];
+  last_chemical_audit: string | null;
+}
+
+export interface GoogleAnalysis {
+  sample_review_text: string;
+  flagged_cleanliness_keywords: string[];
+  sentiment_discrepancy_weight: number;
+}
+
 export interface Restaurant {
   id: string;
   display_name: string;
@@ -18,15 +43,13 @@ export interface Restaurant {
   street_address: string;
   latitude: number;
   longitude: number;
+  city_id: number | null;
+  google_place_id: string | null;
+  overall_google_rating: number | null;
+  aggregate_hygiene_score: number | null;
   cloud_kitchen: boolean;
-  inspection: {
-    inspection_date: string;
-    score_percentage: number;
-    hygiene_grade: Grade;
-    status: Status;
-    violations: string[];
-    last_chemical_audit: string | null;
-  } | null;
+  inspection: InspectionPoint | null;
+  history: InspectionPoint[]; // newest -> oldest
   listings: {
     platform_name: string;
     external_store_id: string;
@@ -34,44 +57,61 @@ export interface Restaurant {
     app_review_count: number;
     price_bucket: string;
   }[];
+  google: GoogleAnalysis | null;
   avg_rating: number;
   total_reviews: number;
   price_bucket: string;
 }
 
-export async function fetchAllRestaurants(): Promise<Restaurant[]> {
-  const [{ data: restaurants }, { data: inspections }, { data: listings }] = await Promise.all([
-    supabase.from("restaurants").select("*"),
-    supabase.from("health_inspections").select("*").order("inspection_date", { ascending: false }),
-    supabase.from("platform_listings").select("*"),
-  ]);
+export async function fetchCities(): Promise<City[]> {
+  const { data } = await supabase.from("cities" as any).select("*").order("id");
+  return (data as any) ?? [];
+}
 
-  return (restaurants ?? []).map((r) => {
-    const ins = inspections?.find((i) => i.restaurant_id === r.id) ?? null;
-    const ls = (listings ?? []).filter((l) => l.restaurant_id === r.id);
-    const avg = ls.length ? ls.reduce((s, l) => s + Number(l.app_rating), 0) / ls.length : 0;
-    const reviews = ls.reduce((s, l) => s + (Number((l as any).app_review_count) || 0), 0);
+export async function fetchAllRestaurants(): Promise<Restaurant[]> {
+  const [{ data: restaurants }, { data: inspections }, { data: listings }, { data: google }] =
+    await Promise.all([
+      supabase.from("restaurants").select("*"),
+      supabase.from("health_inspections").select("*").order("inspection_date", { ascending: false }),
+      supabase.from("platform_listings").select("*"),
+      supabase.from("google_reviews_analysis" as any).select("*"),
+    ]);
+
+  return (restaurants ?? []).map((r: any) => {
+    const hist = (inspections ?? [])
+      .filter((i: any) => i.restaurant_id === r.id)
+      .map((i: any) => ({
+        inspection_date: i.inspection_date,
+        score_percentage: i.score_percentage,
+        hygiene_grade: i.hygiene_grade as Grade,
+        status: i.status as Status,
+        violations: i.violations,
+        last_chemical_audit: i.last_chemical_audit ?? null,
+      }));
+    const ls = (listings ?? []).filter((l: any) => l.restaurant_id === r.id);
+    const avg = ls.length ? ls.reduce((s: number, l: any) => s + Number(l.app_rating), 0) / ls.length : 0;
+    const reviews = ls.reduce((s: number, l: any) => s + (Number(l.app_review_count) || 0), 0);
     const priceBucket = ls[0]?.price_bucket ?? "—";
+    const g = (google as any)?.find((x: any) => x.restaurant_id === r.id);
     return {
       ...r,
       cloud_kitchen: isCloudKitchen(r),
-      inspection: ins
-        ? {
-            inspection_date: ins.inspection_date,
-            score_percentage: ins.score_percentage,
-            hygiene_grade: ins.hygiene_grade as Grade,
-            status: ins.status as Status,
-            violations: ins.violations,
-            last_chemical_audit: (ins as any).last_chemical_audit ?? null,
-          }
-        : null,
-      listings: ls.map((l) => ({
+      inspection: hist[0] ?? null,
+      history: hist,
+      listings: ls.map((l: any) => ({
         platform_name: l.platform_name,
         external_store_id: l.external_store_id,
         app_rating: Number(l.app_rating),
-        app_review_count: Number((l as any).app_review_count) || 0,
-        price_bucket: (l as any).price_bucket ?? "—",
+        app_review_count: Number(l.app_review_count) || 0,
+        price_bucket: l.price_bucket ?? "—",
       })),
+      google: g
+        ? {
+            sample_review_text: g.sample_review_text,
+            flagged_cleanliness_keywords: g.flagged_cleanliness_keywords ?? [],
+            sentiment_discrepancy_weight: Number(g.sentiment_discrepancy_weight) || 0,
+          }
+        : null,
       avg_rating: Math.round(avg * 10) / 10,
       total_reviews: reviews,
       price_bucket: priceBucket,
@@ -84,4 +124,15 @@ export function pinTone(r: Restaurant): "pass" | "warn" | "fail" {
   if (s === "Sealed" || s === "Suspended") return "fail";
   if (s === "Notice Issued") return "warn";
   return "pass";
+}
+
+/**
+ * Critical Transparency Gap: high Google stars but inspection failure.
+ */
+export function isTransparencyGap(r: Restaurant): boolean {
+  const g = r.overall_google_rating ?? 0;
+  if (g < 4.5) return false;
+  const score = r.inspection?.score_percentage ?? 100;
+  const status = r.inspection?.status;
+  return score < 60 || status === "Suspended" || status === "Sealed";
 }
