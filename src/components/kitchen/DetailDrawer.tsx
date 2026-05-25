@@ -1,10 +1,32 @@
-import { X, Star, AlertOctagon, ShieldCheck, FileWarning, Truck, Cloud, FlaskConical, Zap, MessageSquare } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { X, Star, AlertOctagon, ShieldCheck, FileWarning, Truck, Cloud, FlaskConical, Zap, MessageSquare, Loader2, Radio } from "lucide-react";
 import type { Restaurant } from "@/lib/kitchen-data";
 import { isTransparencyGap } from "@/lib/kitchen-data";
+import { getGooglePlacePulse, type PlacePulse } from "@/lib/google-pulse.functions";
 import { StatusBadge } from "./Sidebar";
 import { Sparkline } from "./Sparkline";
 
 export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant | null; onClose: () => void }) {
+  const fetchPulse = useServerFn(getGooglePlacePulse);
+  const [pulse, setPulse] = useState<PlacePulse | null>(null);
+  const [pulseLoading, setPulseLoading] = useState(false);
+
+  useEffect(() => {
+    setPulse(null);
+    if (!restaurant?.google_place_id) return;
+    let cancelled = false;
+    setPulseLoading(true);
+    fetchPulse({ data: { placeId: restaurant.google_place_id } })
+      .then((p) => { if (!cancelled) setPulse(p); })
+      .catch(() => { if (!cancelled) setPulse({
+        overall_google_rating: null, user_rating_count: null, sample_review_text: null,
+        flagged_cleanliness_keywords: [], sentiment_discrepancy_weight: 0, source: "error",
+      }); })
+      .finally(() => { if (!cancelled) setPulseLoading(false); });
+    return () => { cancelled = true; };
+  }, [restaurant?.google_place_id, fetchPulse]);
+
   if (!restaurant) return null;
   const r = restaurant;
   const ins = r.inspection;
@@ -13,7 +35,13 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
     ? new Date(ins.last_chemical_audit).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
     : null;
   const gap = isTransparencyGap(r);
-  const discrepancyPct = Math.round((r.google?.sentiment_discrepancy_weight ?? 0) * 100);
+  const liveOK = pulse?.source === "live";
+  const googleRating = liveOK ? pulse!.overall_google_rating : r.overall_google_rating;
+  const sampleReview = liveOK ? pulse!.sample_review_text : r.google?.sample_review_text ?? null;
+  const flaggedKeywords = liveOK ? pulse!.flagged_cleanliness_keywords : r.google?.flagged_cleanliness_keywords ?? [];
+  const discrepancyWeight = liveOK ? pulse!.sentiment_discrepancy_weight : r.google?.sentiment_discrepancy_weight ?? 0;
+  const discrepancyPct = Math.round(discrepancyWeight * 100);
+  const userRatingCount = liveOK ? pulse!.user_rating_count : null;
 
   return (
     <div className="fixed inset-0 z-[1500] flex justify-end pointer-events-none">
@@ -102,18 +130,25 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
           </section>
         </div>
 
+
         {/* Google Maps Pulse */}
         <section className="p-6 border-t border-hairline">
-          <h3 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-mono flex items-center gap-1.5 mb-3">
-            <MessageSquare className="h-3 w-3" /> Google Maps Pulse
-          </h3>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-mono flex items-center gap-1.5">
+              <MessageSquare className="h-3 w-3" /> Google Maps Pulse
+            </h3>
+            <SourceBadge loading={pulseLoading} pulse={pulse} hasPlaceId={!!r.google_place_id} />
+          </div>
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className="rounded border border-hairline bg-background p-3">
               <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Google Rating</div>
               <div className="text-2xl font-bold font-mono mt-1 flex items-center gap-1">
-                {r.overall_google_rating?.toFixed(1) ?? "—"}
+                {googleRating?.toFixed(1) ?? "—"}
                 <Star className="h-4 w-4 fill-warning text-warning" />
               </div>
+              {userRatingCount != null && (
+                <div className="text-[9px] font-mono text-muted-foreground mt-0.5">{userRatingCount.toLocaleString()} ratings</div>
+              )}
             </div>
             <div className="rounded border border-hairline bg-background p-3">
               <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Place ID</div>
@@ -134,18 +169,23 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
             </div>
           </div>
 
-          {r.google?.sample_review_text && (
+          {sampleReview && (
             <blockquote className="text-xs italic border-l-2 border-primary/50 pl-3 text-muted-foreground mb-3">
-              "{r.google.sample_review_text}"
+              "{sampleReview}"
             </blockquote>
           )}
 
-          {r.google && r.google.flagged_cleanliness_keywords.length > 0 ? (
-            <WordCloud words={r.google.flagged_cleanliness_keywords} />
+          {flaggedKeywords.length > 0 ? (
+            <WordCloud words={flaggedKeywords} />
           ) : (
             <p className="text-xs text-success flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> No cleanliness keywords flagged in reviews.</p>
           )}
+
+          {pulse?.source === "error" && (
+            <p className="text-[10px] font-mono text-muted-foreground mt-2">Live fetch unavailable — showing cached signal.{pulse.error ? ` (${pulse.error.slice(0, 80)})` : ""}</p>
+          )}
         </section>
+
 
         {/* Violations */}
         <section className="px-6 pb-6">
@@ -213,4 +253,17 @@ function WordCloud({ words }: { words: string[] }) {
       })}
     </div>
   );
+}
+
+function SourceBadge({ loading, pulse, hasPlaceId }: { loading: boolean; pulse: PlacePulse | null; hasPlaceId: boolean }) {
+  if (!hasPlaceId) {
+    return <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">No Place ID</span>;
+  }
+  if (loading) {
+    return <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> Fetching live</span>;
+  }
+  if (pulse?.source === "live") {
+    return <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-success"><Radio className="h-3 w-3" /> Live · Google Places</span>;
+  }
+  return <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-warning">Cached</span>;
 }
