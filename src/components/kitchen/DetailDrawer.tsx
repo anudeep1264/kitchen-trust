@@ -162,18 +162,61 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
             </div>
           </div>
 
-          {r.google?.sample_review_text && (
+        {/* Google Maps Pulse */}
+        <section className="p-6 border-t border-hairline">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-mono flex items-center gap-1.5">
+              <MessageSquare className="h-3 w-3" /> Google Maps Pulse
+            </h3>
+            <SourceBadge loading={pulseLoading} pulse={pulse} hasPlaceId={!!r.google_place_id} />
+          </div>
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="rounded border border-hairline bg-background p-3">
+              <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Google Rating</div>
+              <div className="text-2xl font-bold font-mono mt-1 flex items-center gap-1">
+                {googleRating?.toFixed(1) ?? "—"}
+                <Star className="h-4 w-4 fill-warning text-warning" />
+              </div>
+              {userRatingCount != null && (
+                <div className="text-[9px] font-mono text-muted-foreground mt-0.5">{userRatingCount.toLocaleString()} ratings</div>
+              )}
+            </div>
+            <div className="rounded border border-hairline bg-background p-3">
+              <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Place ID</div>
+              <div className="text-xs font-mono mt-2 truncate" title={r.google_place_id ?? ""}>{r.google_place_id ?? "—"}</div>
+            </div>
+            <div className="rounded border border-hairline bg-background p-3">
+              <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Discrepancy</div>
+              <div className="mt-2 h-2 rounded bg-muted overflow-hidden">
+                <div
+                  className="h-full transition-all"
+                  style={{
+                    width: `${discrepancyPct}%`,
+                    background: discrepancyPct > 60 ? "var(--danger)" : discrepancyPct > 30 ? "var(--warning)" : "var(--success)",
+                  }}
+                />
+              </div>
+              <div className="text-[10px] font-mono mt-1 tabular-nums">{discrepancyPct}%</div>
+            </div>
+          </div>
+
+          {sampleReview && (
             <blockquote className="text-xs italic border-l-2 border-primary/50 pl-3 text-muted-foreground mb-3">
-              "{r.google.sample_review_text}"
+              "{sampleReview}"
             </blockquote>
           )}
 
-          {r.google && r.google.flagged_cleanliness_keywords.length > 0 ? (
-            <WordCloud words={r.google.flagged_cleanliness_keywords} />
+          {flaggedKeywords.length > 0 ? (
+            <WordCloud words={flaggedKeywords} />
           ) : (
             <p className="text-xs text-success flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> No cleanliness keywords flagged in reviews.</p>
           )}
+
+          {pulse?.source === "error" && (
+            <p className="text-[10px] font-mono text-muted-foreground mt-2">Live fetch unavailable — showing cached signal.{pulse.error ? ` (${pulse.error.slice(0, 80)})` : ""}</p>
+          )}
         </section>
+
 
         {/* Violations */}
         <section className="px-6 pb-6">
