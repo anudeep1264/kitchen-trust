@@ -1,10 +1,32 @@
-import { X, Star, AlertOctagon, ShieldCheck, FileWarning, Truck, Cloud, FlaskConical, Zap, MessageSquare } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { X, Star, AlertOctagon, ShieldCheck, FileWarning, Truck, Cloud, FlaskConical, Zap, MessageSquare, Loader2, Radio } from "lucide-react";
 import type { Restaurant } from "@/lib/kitchen-data";
 import { isTransparencyGap } from "@/lib/kitchen-data";
+import { getGooglePlacePulse, type PlacePulse } from "@/lib/google-pulse.functions";
 import { StatusBadge } from "./Sidebar";
 import { Sparkline } from "./Sparkline";
 
 export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant | null; onClose: () => void }) {
+  const fetchPulse = useServerFn(getGooglePlacePulse);
+  const [pulse, setPulse] = useState<PlacePulse | null>(null);
+  const [pulseLoading, setPulseLoading] = useState(false);
+
+  useEffect(() => {
+    setPulse(null);
+    if (!restaurant?.google_place_id) return;
+    let cancelled = false;
+    setPulseLoading(true);
+    fetchPulse({ data: { placeId: restaurant.google_place_id } })
+      .then((p) => { if (!cancelled) setPulse(p); })
+      .catch(() => { if (!cancelled) setPulse({
+        overall_google_rating: null, user_rating_count: null, sample_review_text: null,
+        flagged_cleanliness_keywords: [], sentiment_discrepancy_weight: 0, source: "error",
+      }); })
+      .finally(() => { if (!cancelled) setPulseLoading(false); });
+    return () => { cancelled = true; };
+  }, [restaurant?.google_place_id, fetchPulse]);
+
   if (!restaurant) return null;
   const r = restaurant;
   const ins = r.inspection;
@@ -13,7 +35,13 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
     ? new Date(ins.last_chemical_audit).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
     : null;
   const gap = isTransparencyGap(r);
-  const discrepancyPct = Math.round((r.google?.sentiment_discrepancy_weight ?? 0) * 100);
+  const liveOK = pulse?.source === "live";
+  const googleRating = liveOK ? pulse!.overall_google_rating : r.overall_google_rating;
+  const sampleReview = liveOK ? pulse!.sample_review_text : r.google?.sample_review_text ?? null;
+  const flaggedKeywords = liveOK ? pulse!.flagged_cleanliness_keywords : r.google?.flagged_cleanliness_keywords ?? [];
+  const discrepancyWeight = liveOK ? pulse!.sentiment_discrepancy_weight : r.google?.sentiment_discrepancy_weight ?? 0;
+  const discrepancyPct = Math.round(discrepancyWeight * 100);
+  const userRatingCount = liveOK ? pulse!.user_rating_count : null;
 
   return (
     <div className="fixed inset-0 z-[1500] flex justify-end pointer-events-none">
