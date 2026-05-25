@@ -254,3 +254,16 @@ function WordCloud({ words }: { words: string[] }) {
     </div>
   );
 }
+
+function SourceBadge({ loading, pulse, hasPlaceId }: { loading: boolean; pulse: PlacePulse | null; hasPlaceId: boolean }) {
+  if (!hasPlaceId) {
+    return <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">No Place ID</span>;
+  }
+  if (loading) {
+    return <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> Fetching live</span>;
+  }
+  if (pulse?.source === "live") {
+    return <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-success"><Radio className="h-3 w-3" /> Live · Google Places</span>;
+  }
+  return <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-warning">Cached</span>;
+}
