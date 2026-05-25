@@ -130,37 +130,6 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
           </section>
         </div>
 
-        {/* Google Maps Pulse */}
-        <section className="p-6 border-t border-hairline">
-          <h3 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-mono flex items-center gap-1.5 mb-3">
-            <MessageSquare className="h-3 w-3" /> Google Maps Pulse
-          </h3>
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            <div className="rounded border border-hairline bg-background p-3">
-              <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Google Rating</div>
-              <div className="text-2xl font-bold font-mono mt-1 flex items-center gap-1">
-                {r.overall_google_rating?.toFixed(1) ?? "—"}
-                <Star className="h-4 w-4 fill-warning text-warning" />
-              </div>
-            </div>
-            <div className="rounded border border-hairline bg-background p-3">
-              <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Place ID</div>
-              <div className="text-xs font-mono mt-2 truncate" title={r.google_place_id ?? ""}>{r.google_place_id ?? "—"}</div>
-            </div>
-            <div className="rounded border border-hairline bg-background p-3">
-              <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">Discrepancy</div>
-              <div className="mt-2 h-2 rounded bg-muted overflow-hidden">
-                <div
-                  className="h-full transition-all"
-                  style={{
-                    width: `${discrepancyPct}%`,
-                    background: discrepancyPct > 60 ? "var(--danger)" : discrepancyPct > 30 ? "var(--warning)" : "var(--success)",
-                  }}
-                />
-              </div>
-              <div className="text-[10px] font-mono mt-1 tabular-nums">{discrepancyPct}%</div>
-            </div>
-          </div>
 
         {/* Google Maps Pulse */}
         <section className="p-6 border-t border-hairline">
