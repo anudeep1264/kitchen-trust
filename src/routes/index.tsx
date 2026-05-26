@@ -5,6 +5,8 @@ import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
 import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
 import { TopBar } from "@/components/kitchen/TopBar";
+import { GlobalCompareBar } from "@/components/kitchen/GlobalCompareBar";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
