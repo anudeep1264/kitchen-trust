@@ -15,10 +15,15 @@ export interface City {
   slug: string;
   city_name: string;
   country: string;
+  continent: string | null;
+  core_status: string | null;
+  estimated_population: string | null;
+  economic_significance: string | null;
   default_latitude: number;
   default_longitude: number;
   map_zoom_level: number;
 }
+
 
 export interface InspectionPoint {
   inspection_date: string;
