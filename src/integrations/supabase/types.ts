@@ -17,30 +17,42 @@ export type Database = {
       cities: {
         Row: {
           city_name: string
+          continent: string | null
+          core_status: string | null
           country: string
           created_at: string
           default_latitude: number
           default_longitude: number
+          economic_significance: string | null
+          estimated_population: string | null
           id: number
           map_zoom_level: number
           slug: string
         }
         Insert: {
           city_name: string
+          continent?: string | null
+          core_status?: string | null
           country: string
           created_at?: string
           default_latitude: number
           default_longitude: number
+          economic_significance?: string | null
+          estimated_population?: string | null
           id?: number
           map_zoom_level?: number
           slug: string
         }
         Update: {
           city_name?: string
+          continent?: string | null
+          core_status?: string | null
           country?: string
           created_at?: string
           default_latitude?: number
           default_longitude?: number
+          economic_significance?: string | null
+          estimated_population?: string | null
           id?: number
           map_zoom_level?: number
           slug?: string
@@ -173,7 +185,9 @@ export type Database = {
           city_id: number | null
           created_at: string
           display_name: string
+          establishment_type: string
           fssai_license_number: string
+          google_maps_rating: number | null
           google_place_id: string | null
           id: string
           latitude: number
@@ -181,13 +195,16 @@ export type Database = {
           overall_google_rating: number | null
           registered_name: string
           street_address: string
+          total_google_reviews: number | null
         }
         Insert: {
           aggregate_hygiene_score?: number | null
           city_id?: number | null
           created_at?: string
           display_name: string
+          establishment_type?: string
           fssai_license_number: string
+          google_maps_rating?: number | null
           google_place_id?: string | null
           id?: string
           latitude: number
@@ -195,13 +212,16 @@ export type Database = {
           overall_google_rating?: number | null
           registered_name: string
           street_address: string
+          total_google_reviews?: number | null
         }
         Update: {
           aggregate_hygiene_score?: number | null
           city_id?: number | null
           created_at?: string
           display_name?: string
+          establishment_type?: string
           fssai_license_number?: string
+          google_maps_rating?: number | null
           google_place_id?: string | null
           id?: string
           latitude?: number
@@ -209,6 +229,7 @@ export type Database = {
           overall_google_rating?: number | null
           registered_name?: string
           street_address?: string
+          total_google_reviews?: number | null
         }
         Relationships: [
           {

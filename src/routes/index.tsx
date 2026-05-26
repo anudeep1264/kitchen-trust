@@ -5,6 +5,8 @@ import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
 import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
 import { TopBar } from "@/components/kitchen/TopBar";
+import { GlobalCompareBar } from "@/components/kitchen/GlobalCompareBar";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,9 +78,17 @@ function Dashboard() {
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         <main className="flex-1 relative min-h-[40vh]">
           {loading ? (
-            <div className="h-full grid place-items-center text-muted-foreground text-sm font-mono">LOADING DATA SET…</div>
+            <div className="h-full grid place-items-center text-muted-foreground text-sm font-mono">LOADING GLOBAL DATA SET…</div>
           ) : (
-            <MapView restaurants={filtered} selectedId={selectedId} onSelect={setSelectedId} city={activeCity} />
+            <>
+              <MapView restaurants={filtered} selectedId={selectedId} onSelect={setSelectedId} city={activeCity} />
+              <GlobalCompareBar
+                cities={cities}
+                restaurants={data}
+                activeCityId={activeCityId}
+                onCityChange={(c) => { setActiveCityId(c.id); setSelectedId(null); }}
+              />
+            </>
           )}
           <div className="absolute top-4 left-4 z-[500] bg-card/90 backdrop-blur border border-hairline rounded px-3 py-2 text-[10px] flex items-center gap-3 shadow-xl font-mono uppercase tracking-wider">
             <Legend color="bg-success" label="Passed" />
@@ -86,6 +96,7 @@ function Dashboard() {
             <Legend color="bg-danger" label="Closed" />
           </div>
         </main>
+
         <Sidebar
           all={cityData}
           filtered={filtered}

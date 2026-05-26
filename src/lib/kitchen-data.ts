@@ -15,10 +15,15 @@ export interface City {
   slug: string;
   city_name: string;
   country: string;
+  continent: string | null;
+  core_status: string | null;
+  estimated_population: string | null;
+  economic_significance: string | null;
   default_latitude: number;
   default_longitude: number;
   map_zoom_level: number;
 }
+
 
 export interface InspectionPoint {
   inspection_date: string;
@@ -47,9 +52,13 @@ export interface Restaurant {
   google_place_id: string | null;
   overall_google_rating: number | null;
   aggregate_hygiene_score: number | null;
+  establishment_type: string;
+  google_maps_rating: number | null;
+  total_google_reviews: number;
   cloud_kitchen: boolean;
   inspection: InspectionPoint | null;
   history: InspectionPoint[]; // newest -> oldest
+
   listings: {
     platform_name: string;
     external_store_id: string;
@@ -95,6 +104,9 @@ export async function fetchAllRestaurants(): Promise<Restaurant[]> {
     const g = (google as any)?.find((x: any) => x.restaurant_id === r.id);
     return {
       ...r,
+      establishment_type: r.establishment_type ?? "Restaurant",
+      google_maps_rating: r.google_maps_rating ?? null,
+      total_google_reviews: r.total_google_reviews ?? 0,
       cloud_kitchen: isCloudKitchen(r),
       inspection: hist[0] ?? null,
       history: hist,
@@ -119,12 +131,48 @@ export async function fetchAllRestaurants(): Promise<Restaurant[]> {
   });
 }
 
+
 export function pinTone(r: Restaurant): "pass" | "warn" | "fail" {
   const s = r.inspection?.status;
   if (s === "Sealed" || s === "Suspended") return "fail";
   if (s === "Notice Issued") return "warn";
   return "pass";
 }
+
+/** Aggregate per-city stats for global comparison widget. */
+export interface CityStat {
+  city: City;
+  count: number;
+  avg_hygiene: number;
+  avg_google: number;
+  closed: number;
+  gaps: number;
+}
+
+export function computeCityStats(cities: City[], restaurants: Restaurant[]): CityStat[] {
+  return cities
+    .map((city) => {
+      const rs = restaurants.filter((r) => r.city_id === city.id);
+      const hyg = rs.filter((r) => r.inspection?.score_percentage != null);
+      const g = rs.filter((r) => (r.overall_google_rating ?? r.google_maps_rating) != null);
+      return {
+        city,
+        count: rs.length,
+        avg_hygiene: hyg.length
+          ? Math.round(hyg.reduce((s, r) => s + (r.inspection!.score_percentage), 0) / hyg.length)
+          : 0,
+        avg_google: g.length
+          ? Math.round(
+              (g.reduce((s, r) => s + (r.overall_google_rating ?? r.google_maps_rating ?? 0), 0) / g.length) * 10
+            ) / 10
+          : 0,
+        closed: rs.filter((r) => r.inspection?.status === "Sealed" || r.inspection?.status === "Suspended").length,
+        gaps: rs.filter((r) => isTransparencyGap(r)).length,
+      };
+    })
+    .filter((s) => s.count > 0);
+}
+
 
 /**
  * Critical Transparency Gap: high Google stars but inspection failure.
