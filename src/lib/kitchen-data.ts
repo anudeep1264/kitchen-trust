@@ -104,6 +104,9 @@ export async function fetchAllRestaurants(): Promise<Restaurant[]> {
     const g = (google as any)?.find((x: any) => x.restaurant_id === r.id);
     return {
       ...r,
+      establishment_type: r.establishment_type ?? "Restaurant",
+      google_maps_rating: r.google_maps_rating ?? null,
+      total_google_reviews: r.total_google_reviews ?? 0,
       cloud_kitchen: isCloudKitchen(r),
       inspection: hist[0] ?? null,
       history: hist,
@@ -127,6 +130,7 @@ export async function fetchAllRestaurants(): Promise<Restaurant[]> {
     };
   });
 }
+
 
 export function pinTone(r: Restaurant): "pass" | "warn" | "fail" {
   const s = r.inspection?.status;
