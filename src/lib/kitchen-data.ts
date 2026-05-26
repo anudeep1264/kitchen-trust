@@ -52,9 +52,13 @@ export interface Restaurant {
   google_place_id: string | null;
   overall_google_rating: number | null;
   aggregate_hygiene_score: number | null;
+  establishment_type: string;
+  google_maps_rating: number | null;
+  total_google_reviews: number;
   cloud_kitchen: boolean;
   inspection: InspectionPoint | null;
   history: InspectionPoint[]; // newest -> oldest
+
   listings: {
     platform_name: string;
     external_store_id: string;
