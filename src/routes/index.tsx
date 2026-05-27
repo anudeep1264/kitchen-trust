@@ -1,6 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
-import { Scale } from "lucide-react";
+import { Scale, BookOpen } from "lucide-react";
 import { fetchAllRestaurants, fetchCities, isTransparencyGap, type Restaurant, type City } from "@/lib/kitchen-data";
 import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
@@ -8,6 +10,9 @@ import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
 import { TopBar } from "@/components/kitchen/TopBar";
 import { GlobalCompareBar } from "@/components/kitchen/GlobalCompareBar";
 
+const indexSearchSchema = z.object({
+  city: fallback(z.string(), "").default(""),
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,10 +21,12 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Enterprise dashboard mapping restaurant hygiene inspections against Google Maps reviews and delivery-app ratings across global cities." },
     ],
   }),
+  validateSearch: zodValidator(indexSearchSchema),
   component: Dashboard,
 });
 
 function Dashboard() {
+  const { city } = Route.useSearch();
   const [data, setData] = useState<Restaurant[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   const [activeCityId, setActiveCityId] = useState<number | null>(null);
@@ -39,10 +46,16 @@ function Dashboard() {
       .then(([d, c]) => {
         setData(d);
         setCities(c);
-        if (c.length) setActiveCityId(c[0].id);
+        if (city) {
+          const matched = c.find((x) => x.slug === city);
+          if (matched) setActiveCityId(matched.id);
+          else if (c.length) setActiveCityId(c[0].id);
+        } else if (c.length) {
+          setActiveCityId(c[0].id);
+        }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [city]);
 
   const activeCity = cities.find((c) => c.id === activeCityId) ?? null;
 
@@ -96,8 +109,11 @@ function Dashboard() {
             <Legend color="bg-warning" label="Notice" />
             <Legend color="bg-danger" label="Closed" />
             <span className="h-3 w-px bg-hairline" />
+            <Link to="/directory" className="inline-flex items-center gap-1 text-primary hover:underline">
+              <BookOpen className="h-3 w-3" /> Directory
+            </Link>
             <Link to="/compare" className="inline-flex items-center gap-1 text-primary hover:underline">
-              <Scale className="h-3 w-3" /> Compare Cities
+              <Scale className="h-3 w-3" /> Compare
             </Link>
           </div>
         </main>
