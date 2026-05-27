@@ -1,6 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
-import { Scale } from "lucide-react";
+import { Scale, BookOpen } from "lucide-react";
 import { fetchAllRestaurants, fetchCities, isTransparencyGap, type Restaurant, type City } from "@/lib/kitchen-data";
 import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
@@ -8,6 +10,9 @@ import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
 import { TopBar } from "@/components/kitchen/TopBar";
 import { GlobalCompareBar } from "@/components/kitchen/GlobalCompareBar";
 
+const indexSearchSchema = z.object({
+  city: fallback(z.string(), "").default(""),
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,6 +21,7 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Enterprise dashboard mapping restaurant hygiene inspections against Google Maps reviews and delivery-app ratings across global cities." },
     ],
   }),
+  validateSearch: zodValidator(indexSearchSchema),
   component: Dashboard,
 });
 
