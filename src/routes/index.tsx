@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { Scale } from "lucide-react";
 import { fetchAllRestaurants, fetchCities, isTransparencyGap, type Restaurant, type City } from "@/lib/kitchen-data";
 import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
@@ -94,6 +95,10 @@ function Dashboard() {
             <Legend color="bg-success" label="Passed" />
             <Legend color="bg-warning" label="Notice" />
             <Legend color="bg-danger" label="Closed" />
+            <span className="h-3 w-px bg-hairline" />
+            <Link to="/compare" className="inline-flex items-center gap-1 text-primary hover:underline">
+              <Scale className="h-3 w-3" /> Compare Cities
+            </Link>
           </div>
         </main>
 
