@@ -26,6 +26,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
+  const { city } = Route.useSearch();
   const [data, setData] = useState<Restaurant[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   const [activeCityId, setActiveCityId] = useState<number | null>(null);
@@ -45,10 +46,16 @@ function Dashboard() {
       .then(([d, c]) => {
         setData(d);
         setCities(c);
-        if (c.length) setActiveCityId(c[0].id);
+        if (city) {
+          const matched = c.find((x) => x.slug === city);
+          if (matched) setActiveCityId(matched.id);
+          else if (c.length) setActiveCityId(c[0].id);
+        } else if (c.length) {
+          setActiveCityId(c[0].id);
+        }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [city]);
 
   const activeCity = cities.find((c) => c.id === activeCityId) ?? null;
 
