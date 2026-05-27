@@ -184,3 +184,28 @@ export function isTransparencyGap(r: Restaurant): boolean {
   const status = r.inspection?.status;
   return score < 60 || status === "Suspended" || status === "Sealed";
 }
+
+/* ── Shared city comparison helpers ── */
+
+export const STATUS_RANK: Record<string, number> = {
+  "Global Financial Capital": 5,
+  "Hyper-Populated Megacity": 4,
+  "National Administrative Hub": 3,
+  "Regional Hub": 2,
+};
+
+export function parsePopulation(p: string | null): number {
+  if (!p) return 0;
+  const m = p.match(/([\d.]+)\s*(M|million|K|thousand)?/i);
+  if (!m) return 0;
+  const n = parseFloat(m[1]);
+  const unit = (m[2] ?? "M").toLowerCase();
+  if (unit.startsWith("k")) return n * 1_000;
+  return n * 1_000_000;
+}
+
+export function formatPop(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
+  return `${n}`;
+}
