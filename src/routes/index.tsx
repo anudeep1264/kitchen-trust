@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { Scale } from "lucide-react";
 import { fetchAllRestaurants, fetchCities, isTransparencyGap, type Restaurant, type City } from "@/lib/kitchen-data";
 import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
