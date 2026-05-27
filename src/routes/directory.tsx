@@ -77,8 +77,8 @@ function DirectoryView() {
     [cities]
   );
 
-  const updateSearch = (patch: Partial<typeof search>) => {
-    navigate({ search: (prev) => ({ ...prev, ...patch }) });
+  const updateSearch = (patch: Partial<{ continent: string; minPop: number; query: string }>) => {
+    navigate({ search: (prev: { continent: string; minPop: number; query: string }) => ({ ...prev, ...patch }) });
   };
 
   return (
