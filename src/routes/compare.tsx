@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowUpDown, Users, Crown, Globe2 } from "lucide-react";
-import { fetchCities, fetchAllRestaurants, computeCityStats, type City, type Restaurant } from "@/lib/kitchen-data";
+import { fetchCities, fetchAllRestaurants, computeCityStats, STATUS_RANK, parsePopulation, formatPop, type City, type Restaurant } from "@/lib/kitchen-data";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -15,29 +15,6 @@ export const Route = createFileRoute("/compare")({
 
 type SortKey = "population" | "core_status" | "hygiene" | "name";
 type SortDir = "asc" | "desc";
-
-const STATUS_RANK: Record<string, number> = {
-  "Global Financial Capital": 5,
-  "Hyper-Populated Megacity": 4,
-  "National Administrative Hub": 3,
-  "Regional Hub": 2,
-};
-
-function parsePopulation(p: string | null): number {
-  if (!p) return 0;
-  const m = p.match(/([\d.]+)\s*(M|million|K|thousand)?/i);
-  if (!m) return 0;
-  const n = parseFloat(m[1]);
-  const unit = (m[2] ?? "M").toLowerCase();
-  if (unit.startsWith("k")) return n * 1_000;
-  return n * 1_000_000;
-}
-
-function formatPop(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return `${n}`;
-}
 
 function CompareView() {
   const [cities, setCities] = useState<City[]>([]);
