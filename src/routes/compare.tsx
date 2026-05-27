@@ -105,6 +105,12 @@ function CompareView() {
           </h1>
         </div>
         <div className="flex items-center gap-2">
+          <Link
+            to="/directory"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground hover:text-foreground transition"
+          >
+            <BookOpen className="h-3.5 w-3.5" /> Directory
+          </Link>
           <select
             value={continent}
             onChange={(e) => setContinent(e.target.value)}

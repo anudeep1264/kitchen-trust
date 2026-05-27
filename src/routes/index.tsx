@@ -109,8 +109,11 @@ function Dashboard() {
             <Legend color="bg-warning" label="Notice" />
             <Legend color="bg-danger" label="Closed" />
             <span className="h-3 w-px bg-hairline" />
+            <Link to="/directory" className="inline-flex items-center gap-1 text-primary hover:underline">
+              <BookOpen className="h-3 w-3" /> Directory
+            </Link>
             <Link to="/compare" className="inline-flex items-center gap-1 text-primary hover:underline">
-              <Scale className="h-3 w-3" /> Compare Cities
+              <Scale className="h-3 w-3" /> Compare
             </Link>
           </div>
         </main>
