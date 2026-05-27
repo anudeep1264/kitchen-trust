@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowUpDown, Users, Crown, Globe2 } from "lucide-react";
+import { ArrowLeft, ArrowUpDown, Users, Crown, Globe2, BookOpen } from "lucide-react";
 import { fetchCities, fetchAllRestaurants, computeCityStats, STATUS_RANK, parsePopulation, formatPop, type City, type Restaurant } from "@/lib/kitchen-data";
 
 export const Route = createFileRoute("/compare")({
