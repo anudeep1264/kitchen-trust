@@ -95,6 +95,10 @@ function Dashboard() {
             <Legend color="bg-success" label="Passed" />
             <Legend color="bg-warning" label="Notice" />
             <Legend color="bg-danger" label="Closed" />
+            <span className="h-3 w-px bg-hairline" />
+            <Link to="/compare" className="inline-flex items-center gap-1 text-primary hover:underline">
+              <Scale className="h-3 w-3" /> Compare Cities
+            </Link>
           </div>
         </main>
 
