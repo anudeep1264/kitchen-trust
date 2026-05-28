@@ -6,6 +6,7 @@ import { isTransparencyGap } from "@/lib/kitchen-data";
 import { getGooglePlacePulse, type PlacePulse } from "@/lib/google-pulse.functions";
 import { StatusBadge } from "./Sidebar";
 import { Sparkline } from "./Sparkline";
+import { TravelIntelPanel } from "./TravelIntelPanel";
 
 export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant | null; onClose: () => void }) {
   const fetchPulse = useServerFn(getGooglePlacePulse);
@@ -185,6 +186,10 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
             <p className="text-[10px] font-mono text-muted-foreground mt-2">Live fetch unavailable — showing cached signal.{pulse.error ? ` (${pulse.error.slice(0, 80)})` : ""}</p>
           )}
         </section>
+
+        <TravelIntelPanel restaurantId={r.id} />
+
+
 
 
         {/* Violations */}

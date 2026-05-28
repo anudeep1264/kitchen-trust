@@ -1,6 +1,8 @@
 import { Search, Globe2, ChevronDown, MapPin } from "lucide-react";
 import { useState, useRef, useEffect, useMemo } from "react";
 import type { City } from "@/lib/kitchen-data";
+import { ApiStatusPill } from "./ApiStatusPill";
+
 
 const CONTINENT_ORDER = ["Asia", "Europe", "North America", "South America", "Africa", "Oceania"];
 
@@ -155,6 +157,7 @@ export function TopBar({
         <span className="px-2 py-1 rounded bg-background border border-hairline">
           {resultCount.toString().padStart(3, "0")} ENTITIES
         </span>
+        <ApiStatusPill />
       </div>
     </header>
   );

@@ -59,6 +59,36 @@ export type Database = {
         }
         Relationships: []
       }
+      external_api_cache: {
+        Row: {
+          created_at: string
+          entity_ref: string
+          id: string
+          last_synced_at: string
+          payload: Json
+          provider: string
+          status_code: number
+        }
+        Insert: {
+          created_at?: string
+          entity_ref: string
+          id?: string
+          last_synced_at?: string
+          payload: Json
+          provider: string
+          status_code?: number
+        }
+        Update: {
+          created_at?: string
+          entity_ref?: string
+          id?: string
+          last_synced_at?: string
+          payload?: Json
+          provider?: string
+          status_code?: number
+        }
+        Relationships: []
+      }
       google_reviews_analysis: {
         Row: {
           created_at: string
@@ -189,6 +219,7 @@ export type Database = {
           fssai_license_number: string
           google_maps_rating: number | null
           google_place_id: string | null
+          hotel_quality_tier: string | null
           id: string
           latitude: number
           longitude: number
@@ -196,6 +227,7 @@ export type Database = {
           registered_name: string
           street_address: string
           total_google_reviews: number | null
+          tripadvisor_location_id: string | null
         }
         Insert: {
           aggregate_hygiene_score?: number | null
@@ -206,6 +238,7 @@ export type Database = {
           fssai_license_number: string
           google_maps_rating?: number | null
           google_place_id?: string | null
+          hotel_quality_tier?: string | null
           id?: string
           latitude: number
           longitude: number
@@ -213,6 +246,7 @@ export type Database = {
           registered_name: string
           street_address: string
           total_google_reviews?: number | null
+          tripadvisor_location_id?: string | null
         }
         Update: {
           aggregate_hygiene_score?: number | null
@@ -223,6 +257,7 @@ export type Database = {
           fssai_license_number?: string
           google_maps_rating?: number | null
           google_place_id?: string | null
+          hotel_quality_tier?: string | null
           id?: string
           latitude?: number
           longitude?: number
@@ -230,6 +265,7 @@ export type Database = {
           registered_name?: string
           street_address?: string
           total_google_reviews?: number | null
+          tripadvisor_location_id?: string | null
         }
         Relationships: [
           {
