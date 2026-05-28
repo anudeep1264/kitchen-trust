@@ -282,7 +282,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      seed_dense_hotels: {
+        Args: {
+          base_lat: number
+          base_lng: number
+          hotel_count: number
+          radius_deg?: number
+          target_city_id: number
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
