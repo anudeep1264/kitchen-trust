@@ -1,9 +1,19 @@
-import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { Scale, BookOpen } from "lucide-react";
-import { fetchAllRestaurants, fetchCities, isTransparencyGap, type Restaurant, type City } from "@/lib/kitchen-data";
+import {
+  fetchAllRestaurants,
+  fetchCities,
+  isTransparencyGap,
+  inBounds,
+  MIN_BOUNDS_ZOOM,
+  type Restaurant,
+  type City,
+  type SortKey,
+  type MapBounds,
+} from "@/lib/kitchen-data";
 import { MapView } from "@/components/kitchen/MapView";
 import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
 import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
@@ -40,6 +50,13 @@ function Dashboard() {
     cloudKitchen: false,
     transparencyGap: false,
   });
+  const [sortKey, setSortKey] = useState<SortKey>("rating");
+
+  // Live map state
+  const [liveBounds, setLiveBounds] = useState<MapBounds | null>(null);
+  const [liveCenter, setLiveCenter] = useState<[number, number] | null>(null);
+  // Committed bounds drive the list filter — "Search this area" promotes liveBounds → committedBounds
+  const [committedBounds, setCommittedBounds] = useState<MapBounds | null>(null);
 
   useEffect(() => {
     Promise.all([fetchAllRestaurants(), fetchCities()])
@@ -59,14 +76,30 @@ function Dashboard() {
 
   const activeCity = cities.find((c) => c.id === activeCityId) ?? null;
 
+  // Reset bounds when switching cities
+  useEffect(() => {
+    setCommittedBounds(null);
+    setLiveBounds(null);
+  }, [activeCityId]);
+
   const cityData = useMemo(
     () => (activeCityId == null ? data : data.filter((r) => r.city_id === activeCityId)),
     [data, activeCityId]
   );
 
+  // Bounds-aware subset (Dynamic Viewport Fetching). When zoomed too far out
+  // we skip bbox filtering — the map overlay tells the user to zoom in.
+  const boundsActive =
+    !!committedBounds && committedBounds.zoom >= MIN_BOUNDS_ZOOM;
+
+  const viewportData = useMemo(() => {
+    if (!boundsActive || !committedBounds) return cityData;
+    return cityData.filter((r) => inBounds(r, committedBounds));
+  }, [cityData, boundsActive, committedBounds]);
+
   const filtered = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
-    return cityData.filter((r) => {
+    return viewportData.filter((r) => {
       if (q && !(`${r.display_name} ${r.street_address} ${r.fssai_license_number}`.toLowerCase().includes(q))) return false;
       if (filters.onlyClean && r.inspection?.status !== "Passed") return false;
       if (filters.activeViolations && !(r.inspection && r.inspection.violations.length > 0)) return false;
@@ -75,9 +108,19 @@ function Dashboard() {
       if (filters.transparencyGap && !isTransparencyGap(r)) return false;
       return true;
     });
-  }, [cityData, filters]);
+  }, [viewportData, filters]);
 
   const selected = data.find((r) => r.id === selectedId) ?? null;
+
+  // Detect when committed bounds drift from live bounds → show "Search this area" CTA
+  const driftPending =
+    !!liveBounds &&
+    liveBounds.zoom >= MIN_BOUNDS_ZOOM &&
+    (!committedBounds ||
+      Math.abs(committedBounds.north - liveBounds.north) > 0.005 ||
+      Math.abs(committedBounds.south - liveBounds.south) > 0.005 ||
+      Math.abs(committedBounds.east - liveBounds.east) > 0.005 ||
+      Math.abs(committedBounds.west - liveBounds.west) > 0.005);
 
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-background">
@@ -95,7 +138,14 @@ function Dashboard() {
             <div className="h-full grid place-items-center text-muted-foreground text-sm font-mono">LOADING GLOBAL DATA SET…</div>
           ) : (
             <>
-              <MapView restaurants={filtered} selectedId={selectedId} onSelect={setSelectedId} city={activeCity} />
+              <MapView
+                restaurants={filtered}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                city={activeCity}
+                onBoundsChange={(b, c) => { setLiveBounds(b); setLiveCenter(c); }}
+                onSearchArea={driftPending ? () => liveBounds && setCommittedBounds(liveBounds) : undefined}
+              />
               <GlobalCompareBar
                 cities={cities}
                 restaurants={data}
@@ -126,6 +176,10 @@ function Dashboard() {
           selectedId={selectedId}
           onSelect={setSelectedId}
           cityName={activeCity ? `${activeCity.city_name}, ${activeCity.country}` : "Loading…"}
+          sortKey={sortKey}
+          onSortChange={setSortKey}
+          mapCenter={liveCenter}
+          boundsActive={boundsActive}
         />
         <DetailDrawer restaurant={selected} onClose={() => setSelectedId(null)} />
       </div>

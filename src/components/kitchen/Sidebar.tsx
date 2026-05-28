@@ -1,7 +1,8 @@
-import { useMemo } from "react";
-import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap } from "lucide-react";
-import type { Restaurant } from "@/lib/kitchen-data";
-import { pinTone, isTransparencyGap } from "@/lib/kitchen-data";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { List, type RowComponentProps } from "react-window";
+import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap, ArrowUpDown } from "lucide-react";
+import type { Restaurant, SortKey } from "@/lib/kitchen-data";
+import { pinTone, isTransparencyGap, sortRestaurants } from "@/lib/kitchen-data";
 import { Sparkline } from "./Sparkline";
 
 export interface Filters {
@@ -13,6 +14,76 @@ export interface Filters {
   transparencyGap: boolean;
 }
 
+const PAGE_SIZE = 20;
+const ROW_HEIGHT = 104;
+
+type RowProps = {
+  items: Restaurant[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+};
+
+function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<RowProps>) {
+  const r = items[index];
+  if (!r) {
+    return (
+      <div style={style} className="px-2 py-2">
+        <div className="h-full rounded-md border border-dashed border-hairline animate-pulse bg-muted/30" />
+      </div>
+    );
+  }
+  const tone = pinTone(r);
+  const active = selectedId === r.id;
+  const gap = isTransparencyGap(r);
+  const sparkTone = tone === "fail" ? "danger" : tone === "warn" ? "warning" : "success";
+  return (
+    <div style={style} className="px-2">
+      <button
+        onClick={() => onSelect(r.id)}
+        className={`w-full text-left rounded-md p-3 transition border ${
+          active ? "bg-accent border-primary" : "bg-transparent border-transparent hover:bg-accent/40 hover:border-hairline"
+        } ${gap ? "kt-pulse" : ""}`}
+        style={{ height: ROW_HEIGHT - 8 }}
+      >
+        <div className="flex items-start gap-3">
+          <span className={`kt-pin kt-pin-${tone} shrink-0`}>{r.inspection?.hygiene_grade ?? "?"}</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-medium truncate text-sm">{r.display_name}</p>
+              <span className="text-[11px] text-muted-foreground flex items-center gap-0.5 font-mono">
+                <Star className="h-3 w-3 fill-warning text-warning" /> {r.overall_google_rating?.toFixed(1) ?? r.avg_rating ?? "—"}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
+              <MapPin className="h-3 w-3" /> {r.street_address}
+            </p>
+            <div className="mt-1.5 flex items-end justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <StatusBadge status={r.inspection?.status ?? "Unknown"} />
+                <span className="text-[10px] font-mono text-muted-foreground">{r.price_bucket}</span>
+                {r.cloud_kitchen && (
+                  <span className="inline-flex items-center gap-0.5 text-[9px] font-medium px-1 py-0.5 rounded border bg-primary/10 text-primary border-primary/30 font-mono uppercase">
+                    <Cloud className="h-2.5 w-2.5" /> Cloud
+                  </span>
+                )}
+                {gap && (
+                  <span className="text-[9px] font-bold text-danger font-mono uppercase tracking-wider">⚠ Gap</span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-mono text-muted-foreground tabular-nums">
+                  {r.inspection?.score_percentage ?? "—"}
+                </span>
+                <Sparkline values={r.history.map((h) => h.score_percentage)} tone={sparkTone} width={56} height={18} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </button>
+    </div>
+  );
+}
+
 export function Sidebar({
   all,
   filtered,
@@ -21,6 +92,10 @@ export function Sidebar({
   selectedId,
   onSelect,
   cityName,
+  sortKey,
+  onSortChange,
+  mapCenter,
+  boundsActive,
 }: {
   all: Restaurant[];
   filtered: Restaurant[];
@@ -29,6 +104,10 @@ export function Sidebar({
   selectedId: string | null;
   onSelect: (id: string) => void;
   cityName: string;
+  sortKey: SortKey;
+  onSortChange: (k: SortKey) => void;
+  mapCenter: [number, number] | null;
+  boundsActive: boolean;
 }) {
   const stats = useMemo(() => {
     const total = all.length;
@@ -39,6 +118,31 @@ export function Sidebar({
     return { total, clean, closed, cloud, gap, cleanPct: total ? Math.round((clean / total) * 100) : 0 };
   }, [all]);
 
+  const sorted = useMemo(
+    () => sortRestaurants(filtered, sortKey, mapCenter),
+    [filtered, sortKey, mapCenter],
+  );
+
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  // Reset pagination when the dataset shape changes (city / filters / sort / bounds)
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [filtered.length, sortKey, boundsActive]);
+
+  const rows = sorted.slice(0, Math.min(visibleCount, sorted.length));
+  const hasMore = visibleCount < sorted.length;
+
+  // Measure list container so react-window has a height
+  const listWrapRef = useRef<HTMLDivElement>(null);
+  const [listH, setListH] = useState(600);
+  useEffect(() => {
+    if (!listWrapRef.current) return;
+    const ro = new ResizeObserver(([e]) => setListH(e.contentRect.height));
+    ro.observe(listWrapRef.current);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <aside className="flex flex-col h-full bg-card border-l border-hairline w-full md:w-[440px] shrink-0">
       <header className="px-5 py-4 border-b border-hairline">
@@ -48,7 +152,7 @@ export function Sidebar({
             <h2 className="text-base font-semibold leading-tight">{cityName}</h2>
           </div>
           <div className="text-[10px] font-mono text-muted-foreground border border-hairline rounded px-2 py-1">
-            LIVE · v3.2
+            LIVE · v3.3
           </div>
         </div>
         <div className="grid grid-cols-5 gap-1.5">
@@ -60,7 +164,7 @@ export function Sidebar({
         </div>
       </header>
 
-      <div className="px-4 py-3 border-b border-hairline">
+      <div className="px-4 py-3 border-b border-hairline space-y-2">
         <div className="flex flex-wrap gap-1.5">
           <Toggle active={filters.onlyClean} onClick={() => setFilters({ ...filters, onlyClean: !filters.onlyClean })}
                   icon={<ShieldCheck className="h-3 w-3" />} label="Clean" />
@@ -73,70 +177,52 @@ export function Sidebar({
           <Toggle active={filters.transparencyGap} onClick={() => setFilters({ ...filters, transparencyGap: !filters.transparencyGap })}
                   icon={<Zap className="h-3 w-3" />} label="Gap" danger />
         </div>
+        <label className="flex items-center gap-2 text-[11px]">
+          <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
+          <span className="font-mono uppercase tracking-wider text-muted-foreground text-[10px]">Sort</span>
+          <select
+            value={sortKey}
+            onChange={(e) => onSortChange(e.target.value as SortKey)}
+            className="flex-1 bg-background border border-hairline rounded px-2 py-1 text-xs focus:outline-none focus:border-primary"
+          >
+            <option value="rating">Highest Rating (Google Maps)</option>
+            <option value="risk">Lowest Hygiene Score (Risk Alert)</option>
+            <option value="distance">Closest to Map Center</option>
+          </select>
+        </label>
       </div>
 
       <div className="px-4 pt-3 pb-2 text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-mono flex justify-between">
-        <span>Entities</span><span>{filtered.length} / {all.length}</span>
+        <span>
+          Entities {boundsActive && <span className="text-primary">· In View</span>}
+        </span>
+        <span>
+          Showing {rows.length} / {sorted.length}
+          {sorted.length < all.length ? ` · ${all.length} total` : ""}
+        </span>
       </div>
 
-      <ul className="flex-1 overflow-y-auto px-2 pb-4 space-y-1">
-        {filtered.map((r) => {
-          const tone = pinTone(r);
-          const active = selectedId === r.id;
-          const gap = isTransparencyGap(r);
-          const sparkTone = tone === "fail" ? "danger" : tone === "warn" ? "warning" : "success";
-          return (
-            <li key={r.id}>
-              <button
-                onClick={() => onSelect(r.id)}
-                className={`w-full text-left rounded-md p-3 transition border ${
-                  active ? "bg-accent border-primary" : "bg-transparent border-transparent hover:bg-accent/40 hover:border-hairline"
-                } ${gap ? "kt-pulse" : ""}`}
-              >
-                <div className="flex items-start gap-3">
-                  <span className={`kt-pin kt-pin-${tone} shrink-0`}>{r.inspection?.hygiene_grade ?? "?"}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium truncate text-sm">{r.display_name}</p>
-                      <span className="text-[11px] text-muted-foreground flex items-center gap-0.5 font-mono">
-                        <Star className="h-3 w-3 fill-warning text-warning" /> {r.overall_google_rating?.toFixed(1) ?? r.avg_rating ?? "—"}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> {r.street_address}
-                    </p>
-                    <div className="mt-1.5 flex items-end justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <StatusBadge status={r.inspection?.status ?? "Unknown"} />
-                        <span className="text-[10px] font-mono text-muted-foreground">{r.price_bucket}</span>
-                        {r.cloud_kitchen && (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-medium px-1 py-0.5 rounded border bg-primary/10 text-primary border-primary/30 font-mono uppercase">
-                            <Cloud className="h-2.5 w-2.5" /> Cloud
-                          </span>
-                        )}
-                        {gap && (
-                          <span className="text-[9px] font-bold text-danger font-mono uppercase tracking-wider">
-                            ⚠ Gap
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-mono text-muted-foreground tabular-nums">
-                          {r.inspection?.score_percentage ?? "—"}
-                        </span>
-                        <Sparkline values={r.history.map((h) => h.score_percentage)} tone={sparkTone} width={56} height={18} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </button>
-            </li>
-          );
-        })}
-        {filtered.length === 0 && (
-          <li className="p-6 text-center text-sm text-muted-foreground">No restaurants match these filters.</li>
+      <div ref={listWrapRef} className="flex-1 overflow-hidden">
+        {sorted.length === 0 ? (
+          <div className="p-6 text-center text-sm text-muted-foreground">
+            No restaurants match these filters{boundsActive ? " in the current map view" : ""}.
+          </div>
+        ) : (
+          <List
+            rowCount={rows.length + (hasMore ? 1 : 0)}
+            rowHeight={ROW_HEIGHT}
+            overscanCount={4}
+            style={{ height: listH, width: "100%" }}
+            rowComponent={Row}
+            rowProps={{ items: hasMore ? [...rows, undefined as any] : rows, selectedId, onSelect }}
+            onRowsRendered={({ stopIndex }) => {
+              if (hasMore && stopIndex >= rows.length - 3) {
+                setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
+              }
+            }}
+          />
         )}
-      </ul>
+      </div>
     </aside>
   );
 }
