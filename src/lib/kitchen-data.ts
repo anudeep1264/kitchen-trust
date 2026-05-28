@@ -209,3 +209,58 @@ export function formatPop(n: number): string {
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
   return `${n}`;
 }
+
+/* ── List sort + bounds helpers (used by virtualized sidebar) ── */
+
+export type SortKey = "rating" | "risk" | "distance";
+
+export interface MapBounds {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+  zoom: number;
+}
+
+export const MIN_BOUNDS_ZOOM = 11;
+
+export function inBounds(r: Restaurant, b: MapBounds): boolean {
+  return (
+    r.latitude <= b.north &&
+    r.latitude >= b.south &&
+    r.longitude <= b.east &&
+    r.longitude >= b.west
+  );
+}
+
+export function sortRestaurants(
+  rs: Restaurant[],
+  key: SortKey,
+  center?: [number, number] | null,
+): Restaurant[] {
+  const arr = rs.slice();
+  if (key === "rating") {
+    return arr.sort(
+      (a, b) =>
+        (b.overall_google_rating ?? b.google_maps_rating ?? b.avg_rating ?? 0) -
+        (a.overall_google_rating ?? a.google_maps_rating ?? a.avg_rating ?? 0),
+    );
+  }
+  if (key === "risk") {
+    return arr.sort(
+      (a, b) =>
+        (a.inspection?.score_percentage ?? 999) -
+        (b.inspection?.score_percentage ?? 999),
+    );
+  }
+  if (key === "distance" && center) {
+    const [clat, clng] = center;
+    return arr.sort((a, b) => {
+      const da = (a.latitude - clat) ** 2 + (a.longitude - clng) ** 2;
+      const db = (b.latitude - clat) ** 2 + (b.longitude - clng) ** 2;
+      return da - db;
+    });
+  }
+  return arr;
+}
+
