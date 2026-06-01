@@ -24,15 +24,39 @@ type RowProps = {
   onSelect: (id: string) => void;
 };
 
+function SkeletonRow({ style }: { style: React.CSSProperties }) {
+  return (
+    <div style={style} className="px-3">
+      <div
+        className="w-full rounded-xl p-3.5 border border-white/5 bg-card/30 backdrop-blur-md flex items-start gap-3"
+        style={{ height: ROW_HEIGHT - 8 }}
+      >
+        <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-8" />
+          </div>
+          <Skeleton className="h-2.5 w-3/4" />
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex gap-1.5">
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="h-3 w-8" />
+            </div>
+            <Skeleton className="h-3 w-14" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<RowProps>) {
   const r = items[index];
   if (!r) {
-    return (
-      <div style={style} className="px-2 py-2">
-        <div className="h-full rounded-md border border-dashed border-hairline animate-pulse bg-muted/30" />
-      </div>
-    );
+    return <SkeletonRow style={style} />;
   }
+
   const tone = pinTone(r);
   const active = selectedId === r.id;
   const gap = isTransparencyGap(r);
