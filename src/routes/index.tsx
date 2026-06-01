@@ -134,7 +134,14 @@ function Dashboard() {
         resultCount={filtered.length}
       />
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        <main className="flex-1 relative min-h-[40vh]">
+        {/* Map — desktop inline, mobile full-screen overlay via FAB */}
+        <main
+          className={`relative flex-1 min-h-[40vh] ${
+            mobileMapOpen
+              ? "fixed inset-0 top-14 z-[1200] bg-background"
+              : "hidden md:block"
+          }`}
+        >
           {loading ? (
             <div className="h-full grid place-items-center text-muted-foreground text-sm font-mono">LOADING GLOBAL DATA SET…</div>
           ) : (
@@ -155,7 +162,7 @@ function Dashboard() {
               />
             </>
           )}
-          <div className="absolute top-4 left-4 z-[500] bg-card/90 backdrop-blur border border-hairline rounded px-3 py-2 text-[10px] flex items-center gap-3 shadow-xl font-mono uppercase tracking-wider">
+          <div className="absolute top-4 left-4 z-[500] bg-card/80 backdrop-blur-md border border-hairline/60 rounded-lg px-3 py-2 text-[10px] flex items-center gap-3 shadow-2xl font-mono uppercase tracking-wider">
             <Legend color="bg-success" label="Passed" />
             <Legend color="bg-warning" label="Notice" />
             <Legend color="bg-danger" label="Closed" />
@@ -184,6 +191,29 @@ function Dashboard() {
         />
         <DetailDrawer restaurant={selected} onClose={() => setSelectedId(null)} />
       </div>
+
+      {/* Mobile floating action button — toggle map / list */}
+      <button
+        onClick={() => setMobileMapOpen((v) => !v)}
+        className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[1300] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary text-primary-foreground text-sm font-medium shadow-2xl shadow-primary/30 ring-1 ring-primary/40 backdrop-blur active:scale-95 transition"
+        aria-label={mobileMapOpen ? "View list" : "View map"}
+      >
+        {mobileMapOpen ? (
+          <><ListIcon className="h-4 w-4" /> View List</>
+        ) : (
+          <><MapIcon className="h-4 w-4" /> View Map</>
+        )}
+      </button>
+
+      {mobileMapOpen && (
+        <button
+          onClick={() => setMobileMapOpen(false)}
+          className="md:hidden fixed top-16 right-4 z-[1301] h-9 w-9 grid place-items-center rounded-full bg-card/90 backdrop-blur border border-hairline shadow-lg"
+          aria-label="Close map"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }
