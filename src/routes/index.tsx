@@ -51,6 +51,7 @@ function Dashboard() {
     transparencyGap: false,
   });
   const [sortKey, setSortKey] = useState<SortKey>("rating");
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
 
   // Live map state
   const [liveBounds, setLiveBounds] = useState<MapBounds | null>(null);
