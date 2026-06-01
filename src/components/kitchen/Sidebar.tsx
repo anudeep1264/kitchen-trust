@@ -37,11 +37,13 @@ function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<Ro
   const gap = isTransparencyGap(r);
   const sparkTone = tone === "fail" ? "danger" : tone === "warn" ? "warning" : "success";
   return (
-    <div style={style} className="px-2">
+    <div style={style} className="px-3">
       <button
         onClick={() => onSelect(r.id)}
-        className={`w-full text-left rounded-md p-3 transition border ${
-          active ? "bg-accent border-primary" : "bg-transparent border-transparent hover:bg-accent/40 hover:border-hairline"
+        className={`group w-full text-left rounded-xl p-3.5 transition-all duration-200 border backdrop-blur-md ${
+          active
+            ? "bg-primary/10 border-primary/60 shadow-lg shadow-primary/10"
+            : "bg-card/40 border-white/5 hover:bg-card/70 hover:border-primary/30 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20"
         } ${gap ? "kt-pulse" : ""}`}
         style={{ height: ROW_HEIGHT - 8 }}
       >
@@ -49,18 +51,18 @@ function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<Ro
           <span className={`kt-pin kt-pin-${tone} shrink-0`}>{r.inspection?.hygiene_grade ?? "?"}</span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-medium truncate text-sm">{r.display_name}</p>
-              <span className="text-[11px] text-muted-foreground flex items-center gap-0.5 font-mono">
+              <p className="font-semibold truncate text-sm tracking-tight text-foreground">{r.display_name}</p>
+              <span className="text-[11px] text-slate-400 flex items-center gap-0.5 font-mono tabular-nums">
                 <Star className="h-3 w-3 fill-warning text-warning" /> {r.overall_google_rating?.toFixed(1) ?? r.avg_rating ?? "—"}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
+            <p className="text-[11px] font-mono text-slate-400 truncate flex items-center gap-1 mt-0.5">
               <MapPin className="h-3 w-3" /> {r.street_address}
             </p>
-            <div className="mt-1.5 flex items-end justify-between gap-2">
+            <div className="mt-2 flex items-end justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <StatusBadge status={r.inspection?.status ?? "Unknown"} />
-                <span className="text-[10px] font-mono text-muted-foreground">{r.price_bucket}</span>
+                <span className="text-[10px] font-mono text-slate-400">{r.price_bucket}</span>
                 {r.cloud_kitchen && (
                   <span className="inline-flex items-center gap-0.5 text-[9px] font-medium px-1 py-0.5 rounded border bg-primary/10 text-primary border-primary/30 font-mono uppercase">
                     <Cloud className="h-2.5 w-2.5" /> Cloud
@@ -71,7 +73,7 @@ function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<Ro
                 )}
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono text-muted-foreground tabular-nums">
+                <span className="text-[10px] font-mono text-slate-400 tabular-nums">
                   {r.inspection?.score_percentage ?? "—"}
                 </span>
                 <Sparkline values={r.history.map((h) => h.score_percentage)} tone={sparkTone} width={56} height={18} />
