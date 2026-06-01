@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
-import { Scale, BookOpen } from "lucide-react";
+import { Scale, BookOpen, Map as MapIcon, List as ListIcon, X } from "lucide-react";
 import {
   fetchAllRestaurants,
   fetchCities,
