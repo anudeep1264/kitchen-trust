@@ -45,9 +45,12 @@ export function DetailDrawer({ restaurant, onClose }: { restaurant: Restaurant |
   const userRatingCount = liveOK ? pulse!.user_rating_count : null;
 
   return (
-    <div className="fixed inset-0 z-[1500] flex justify-end pointer-events-none">
+    <div className="fixed inset-0 z-[1500] flex md:justify-end justify-center items-end md:items-stretch pointer-events-none">
       <button onClick={onClose} className="absolute inset-0 bg-background/70 backdrop-blur-sm pointer-events-auto animate-in fade-in" aria-label="Close" />
-      <div className={`relative pointer-events-auto w-full max-w-xl h-full bg-card border-l border-hairline overflow-y-auto animate-in slide-in-from-right ${gap ? "kt-pulse" : ""}`}>
+      <div className={`relative pointer-events-auto w-full md:max-w-xl md:h-full h-[90vh] bg-card border border-hairline md:border-l md:border-y-0 md:border-r-0 overflow-y-auto animate-in md:slide-in-from-right slide-in-from-bottom md:rounded-none rounded-t-2xl shadow-2xl ${gap ? "kt-pulse" : ""}`}>
+        <div className="md:hidden sticky top-0 z-20 flex justify-center pt-2 pb-1 bg-card/95 backdrop-blur">
+          <span className="h-1 w-10 rounded-full bg-muted-foreground/30" />
+        </div>
         <header className="sticky top-0 bg-card/95 backdrop-blur border-b border-hairline px-6 py-4 flex items-start justify-between gap-3 z-10">
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-mono truncate">{r.registered_name}</p>
