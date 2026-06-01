@@ -146,7 +146,7 @@ export function Sidebar({
   }, []);
 
   return (
-    <aside className="flex flex-col h-full bg-card border-l border-hairline w-full md:w-[440px] shrink-0">
+    <aside className="flex flex-col h-full bg-card border-l border-hairline w-full md:w-[440px] shrink-0 pb-20 md:pb-0">
       <header className="px-5 py-4 border-b border-hairline">
         <div className="flex items-center justify-between mb-3">
           <div>
