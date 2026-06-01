@@ -151,14 +151,21 @@ export function Sidebar({
   );
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [isPending, startTransition] = useTransition();
+  const [deferredKey, setDeferredKey] = useState(0);
 
-  // Reset pagination when the dataset shape changes (city / filters / sort / bounds)
+  // Reset pagination + show skeletons briefly when the dataset shape changes
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
+    startTransition(() => {
+      setVisibleCount(PAGE_SIZE);
+      setDeferredKey((k) => k + 1);
+    });
   }, [filtered.length, sortKey, boundsActive]);
 
   const rows = sorted.slice(0, Math.min(visibleCount, sorted.length));
   const hasMore = visibleCount < sorted.length;
+  const sentinelCount = hasMore ? Math.min(3, sorted.length - rows.length) : 0;
+
 
   // Measure list container so react-window has a height
   const listWrapRef = useRef<HTMLDivElement>(null);
