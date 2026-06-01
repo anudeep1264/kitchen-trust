@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { List, type RowComponentProps } from "react-window";
 import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap, ArrowUpDown } from "lucide-react";
 import type { Restaurant, SortKey } from "@/lib/kitchen-data";
 import { pinTone, isTransparencyGap, sortRestaurants } from "@/lib/kitchen-data";
 import { Sparkline } from "./Sparkline";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface Filters {
   query: string;
