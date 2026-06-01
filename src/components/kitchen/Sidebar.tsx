@@ -237,18 +237,32 @@ export function Sidebar({
       </div>
 
       <div ref={listWrapRef} className="flex-1 overflow-hidden">
-        {sorted.length === 0 ? (
+        {isPending ? (
+          <div className="space-y-0">
+            {Array.from({ length: Math.max(1, Math.floor(listH / ROW_HEIGHT)) }).map((_, i) => (
+              <SkeletonRow key={i} style={{ height: ROW_HEIGHT }} />
+            ))}
+          </div>
+        ) : sorted.length === 0 ? (
           <div className="p-6 text-center text-sm text-muted-foreground">
             No restaurants match these filters{boundsActive ? " in the current map view" : ""}.
           </div>
         ) : (
           <List
-            rowCount={rows.length + (hasMore ? 1 : 0)}
+            key={deferredKey}
+            rowCount={rows.length + sentinelCount}
             rowHeight={ROW_HEIGHT}
             overscanCount={4}
             style={{ height: listH, width: "100%" }}
             rowComponent={Row}
-            rowProps={{ items: hasMore ? [...rows, undefined as any] : rows, selectedId, onSelect }}
+            rowProps={{
+              items:
+                sentinelCount > 0
+                  ? [...rows, ...Array.from({ length: sentinelCount }, () => undefined as any)]
+                  : rows,
+              selectedId,
+              onSelect,
+            }}
             onRowsRendered={({ stopIndex }) => {
               if (hasMore && stopIndex >= rows.length - 3) {
                 setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
@@ -257,6 +271,7 @@ export function Sidebar({
           />
         )}
       </div>
+
     </aside>
   );
 }
