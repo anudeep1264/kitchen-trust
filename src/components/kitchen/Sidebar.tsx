@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { List, type RowComponentProps } from "react-window";
 import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap, ArrowUpDown } from "lucide-react";
 import type { Restaurant, SortKey } from "@/lib/kitchen-data";
 import { pinTone, isTransparencyGap, sortRestaurants } from "@/lib/kitchen-data";
 import { Sparkline } from "./Sparkline";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface Filters {
   query: string;
@@ -23,15 +24,39 @@ type RowProps = {
   onSelect: (id: string) => void;
 };
 
+function SkeletonRow({ style }: { style: React.CSSProperties }) {
+  return (
+    <div style={style} className="px-3">
+      <div
+        className="w-full rounded-xl p-3.5 border border-white/5 bg-card/30 backdrop-blur-md flex items-start gap-3"
+        style={{ height: ROW_HEIGHT - 8 }}
+      >
+        <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-8" />
+          </div>
+          <Skeleton className="h-2.5 w-3/4" />
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex gap-1.5">
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="h-3 w-8" />
+            </div>
+            <Skeleton className="h-3 w-14" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<RowProps>) {
   const r = items[index];
   if (!r) {
-    return (
-      <div style={style} className="px-2 py-2">
-        <div className="h-full rounded-md border border-dashed border-hairline animate-pulse bg-muted/30" />
-      </div>
-    );
+    return <SkeletonRow style={style} />;
   }
+
   const tone = pinTone(r);
   const active = selectedId === r.id;
   const gap = isTransparencyGap(r);
@@ -126,14 +151,21 @@ export function Sidebar({
   );
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [isPending, startTransition] = useTransition();
+  const [deferredKey, setDeferredKey] = useState(0);
 
-  // Reset pagination when the dataset shape changes (city / filters / sort / bounds)
+  // Reset pagination + show skeletons briefly when the dataset shape changes
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
+    startTransition(() => {
+      setVisibleCount(PAGE_SIZE);
+      setDeferredKey((k) => k + 1);
+    });
   }, [filtered.length, sortKey, boundsActive]);
 
   const rows = sorted.slice(0, Math.min(visibleCount, sorted.length));
   const hasMore = visibleCount < sorted.length;
+  const sentinelCount = hasMore ? Math.min(3, sorted.length - rows.length) : 0;
+
 
   // Measure list container so react-window has a height
   const listWrapRef = useRef<HTMLDivElement>(null);
@@ -205,18 +237,32 @@ export function Sidebar({
       </div>
 
       <div ref={listWrapRef} className="flex-1 overflow-hidden">
-        {sorted.length === 0 ? (
+        {isPending ? (
+          <div className="space-y-0">
+            {Array.from({ length: Math.max(1, Math.floor(listH / ROW_HEIGHT)) }).map((_, i) => (
+              <SkeletonRow key={i} style={{ height: ROW_HEIGHT }} />
+            ))}
+          </div>
+        ) : sorted.length === 0 ? (
           <div className="p-6 text-center text-sm text-muted-foreground">
             No restaurants match these filters{boundsActive ? " in the current map view" : ""}.
           </div>
         ) : (
           <List
-            rowCount={rows.length + (hasMore ? 1 : 0)}
+            key={deferredKey}
+            rowCount={rows.length + sentinelCount}
             rowHeight={ROW_HEIGHT}
             overscanCount={4}
             style={{ height: listH, width: "100%" }}
             rowComponent={Row}
-            rowProps={{ items: hasMore ? [...rows, undefined as any] : rows, selectedId, onSelect }}
+            rowProps={{
+              items:
+                sentinelCount > 0
+                  ? [...rows, ...Array.from({ length: sentinelCount }, () => undefined as any)]
+                  : rows,
+              selectedId,
+              onSelect,
+            }}
             onRowsRendered={({ stopIndex }) => {
               if (hasMore && stopIndex >= rows.length - 3) {
                 setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
@@ -225,6 +271,7 @@ export function Sidebar({
           />
         )}
       </div>
+
     </aside>
   );
 }
