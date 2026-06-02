@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { List, type RowComponentProps } from "react-window";
 import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap, ArrowUpDown } from "lucide-react";
 import type { Restaurant, SortKey } from "@/lib/kitchen-data";
 import { pinTone, isTransparencyGap, sortRestaurants } from "@/lib/kitchen-data";
@@ -56,7 +55,7 @@ function SkeletonRow({ style }: { style: React.CSSProperties }) {
   );
 }
 
-function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<RowProps>) {
+function Row({ index, style, items, selectedId, onSelect }: RowProps & { index: number; style: React.CSSProperties }) {
   const r = items[index];
   if (!r) {
     return <SkeletonRow style={style} />;
@@ -157,15 +156,16 @@ export function Sidebar({
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [isPending, startTransition] = useTransition();
-  const [deferredKey, setDeferredKey] = useState(0);
   const [sortOpen, setSortOpen] = useState(false);
+  const [scrollTop, setScrollTop] = useState(0);
   const activeSortLabel = SORT_OPTIONS.find((option) => option.value === sortKey)?.label ?? SORT_OPTIONS[0].label;
 
   // Reset pagination + show skeletons briefly when the dataset shape changes
   useEffect(() => {
     startTransition(() => {
       setVisibleCount(PAGE_SIZE);
-      setDeferredKey((k) => k + 1);
+      setScrollTop(0);
+      if (listWrapRef.current) listWrapRef.current.scrollTop = 0;
     });
   }, [filtered.length, sortKey, boundsActive]);
 
@@ -179,18 +179,9 @@ export function Sidebar({
         : rows,
     [rows, sentinelCount],
   );
-  const rowProps = useMemo(
-    () => ({ items: rowItems, selectedId, onSelect }),
-    [rowItems, selectedId, onSelect],
-  );
-  const handleRowsRendered = useCallback(
-    ({ stopIndex }: { startIndex: number; stopIndex: number }) => {
-      if (hasMore && stopIndex >= rows.length - 3) {
-        setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
-      }
-    },
-    [hasMore, rows.length, sorted.length],
-  );
+  const loadMore = useCallback(() => {
+    if (hasMore) setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
+  }, [hasMore, sorted.length]);
 
 
   // Measure list container so react-window has a height
@@ -198,10 +189,17 @@ export function Sidebar({
   const [listH, setListH] = useState(600);
   useEffect(() => {
     if (!listWrapRef.current) return;
-    const ro = new ResizeObserver(([e]) => setListH(e.contentRect.height));
+    const ro = new ResizeObserver(([e]) => {
+      const nextHeight = Math.max(1, Math.floor(e.contentRect.height));
+      setListH((height) => (height === nextHeight ? height : nextHeight));
+    });
     ro.observe(listWrapRef.current);
     return () => ro.disconnect();
   }, []);
+
+  const virtualStart = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 4);
+  const virtualEnd = Math.min(rowItems.length, virtualStart + Math.ceil(listH / ROW_HEIGHT) + 8);
+  const virtualRows = rowItems.slice(virtualStart, virtualEnd);
 
   return (
     <aside className="flex flex-col h-full bg-card border-l border-hairline w-full md:w-[440px] shrink-0 pb-20 md:pb-0">
