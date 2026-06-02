@@ -281,7 +281,15 @@ export function Sidebar({
         </span>
       </div>
 
-      <div ref={listWrapRef} className="flex-1 overflow-hidden">
+      <div
+        ref={listWrapRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden"
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          setScrollTop(el.scrollTop);
+          if (el.scrollTop + el.clientHeight >= el.scrollHeight - ROW_HEIGHT * 3) loadMore();
+        }}
+      >
         {isPending ? (
           <div className="space-y-0">
             {Array.from({ length: Math.max(1, Math.floor(listH / ROW_HEIGHT)) }).map((_, i) => (
@@ -293,16 +301,21 @@ export function Sidebar({
             No restaurants match these filters{boundsActive ? " in the current map view" : ""}.
           </div>
         ) : (
-          <List
-            key={deferredKey}
-            rowCount={rows.length + sentinelCount}
-            rowHeight={ROW_HEIGHT}
-            overscanCount={4}
-            style={{ height: listH, width: "100%" }}
-            rowComponent={Row}
-            rowProps={rowProps}
-            onRowsRendered={handleRowsRendered}
-          />
+          <div className="relative" style={{ height: rowItems.length * ROW_HEIGHT }}>
+            {virtualRows.map((_, offset) => {
+              const index = virtualStart + offset;
+              return (
+                <Row
+                  key={rowItems[index]?.id ?? `skeleton-${index}`}
+                  index={index}
+                  style={{ position: "absolute", top: index * ROW_HEIGHT, left: 0, right: 0, height: ROW_HEIGHT }}
+                  items={rowItems}
+                  selectedId={selectedId}
+                  onSelect={onSelect}
+                />
+              );
+            })}
+          </div>
         )}
       </div>
 
