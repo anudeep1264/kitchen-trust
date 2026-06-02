@@ -89,6 +89,7 @@ export const getGooglePlacePulse = createServerFn({ method: "POST" })
       );
       if (!res.ok) {
         const body = await res.text();
+        console.error("Google Places API error:", res.status, body.slice(0, 500));
         return {
           overall_google_rating: null,
           user_rating_count: null,
@@ -96,7 +97,7 @@ export const getGooglePlacePulse = createServerFn({ method: "POST" })
           flagged_cleanliness_keywords: [],
           sentiment_discrepancy_weight: 0,
           source: "error",
-          error: `Google Places API ${res.status}: ${body.slice(0, 200)}`,
+          error: "Live ratings temporarily unavailable",
         };
       }
       const json = (await res.json()) as {
