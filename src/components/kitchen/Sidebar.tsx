@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { List, type RowComponentProps } from "react-window";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap, ArrowUpDown } from "lucide-react";
 import type { Restaurant, SortKey } from "@/lib/kitchen-data";
 import { pinTone, isTransparencyGap, sortRestaurants } from "@/lib/kitchen-data";
@@ -17,6 +16,11 @@ export interface Filters {
 
 const PAGE_SIZE = 20;
 const ROW_HEIGHT = 104;
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "rating", label: "Highest Rating (Google Maps)" },
+  { value: "risk", label: "Lowest Hygiene Score (Risk Alert)" },
+  { value: "distance", label: "Closest to Map Center" },
+];
 
 type RowProps = {
   items: Restaurant[];
@@ -51,7 +55,7 @@ function SkeletonRow({ style }: { style: React.CSSProperties }) {
   );
 }
 
-function Row({ index, style, items, selectedId, onSelect }: RowComponentProps<RowProps>) {
+function Row({ index, style, items, selectedId, onSelect }: RowProps & { index: number; style: React.CSSProperties }) {
   const r = items[index];
   if (!r) {
     return <SkeletonRow style={style} />;
@@ -152,19 +156,32 @@ export function Sidebar({
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [isPending, startTransition] = useTransition();
-  const [deferredKey, setDeferredKey] = useState(0);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [scrollTop, setScrollTop] = useState(0);
+  const activeSortLabel = SORT_OPTIONS.find((option) => option.value === sortKey)?.label ?? SORT_OPTIONS[0].label;
 
   // Reset pagination + show skeletons briefly when the dataset shape changes
   useEffect(() => {
     startTransition(() => {
       setVisibleCount(PAGE_SIZE);
-      setDeferredKey((k) => k + 1);
+      setScrollTop(0);
+      if (listWrapRef.current) listWrapRef.current.scrollTop = 0;
     });
   }, [filtered.length, sortKey, boundsActive]);
 
   const rows = sorted.slice(0, Math.min(visibleCount, sorted.length));
   const hasMore = visibleCount < sorted.length;
   const sentinelCount = hasMore ? Math.min(3, sorted.length - rows.length) : 0;
+  const rowItems = useMemo(
+    () =>
+      sentinelCount > 0
+        ? [...rows, ...Array.from({ length: sentinelCount }, () => undefined as unknown as Restaurant)]
+        : rows,
+    [rows, sentinelCount],
+  );
+  const loadMore = useCallback(() => {
+    if (hasMore) setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
+  }, [hasMore, sorted.length]);
 
 
   // Measure list container so react-window has a height
@@ -172,10 +189,17 @@ export function Sidebar({
   const [listH, setListH] = useState(600);
   useEffect(() => {
     if (!listWrapRef.current) return;
-    const ro = new ResizeObserver(([e]) => setListH(e.contentRect.height));
+    const ro = new ResizeObserver(([e]) => {
+      const nextHeight = Math.max(1, Math.floor(e.contentRect.height));
+      setListH((height) => (height === nextHeight ? height : nextHeight));
+    });
     ro.observe(listWrapRef.current);
     return () => ro.disconnect();
   }, []);
+
+  const virtualStart = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 4);
+  const virtualEnd = Math.min(rowItems.length, virtualStart + Math.ceil(listH / ROW_HEIGHT) + 8);
+  const virtualRows = rowItems.slice(virtualStart, virtualEnd);
 
   return (
     <aside className="flex flex-col h-full bg-card border-l border-hairline w-full md:w-[440px] shrink-0 pb-20 md:pb-0">
@@ -211,19 +235,40 @@ export function Sidebar({
           <Toggle active={filters.transparencyGap} onClick={() => setFilters({ ...filters, transparencyGap: !filters.transparencyGap })}
                   icon={<Zap className="h-3 w-3" />} label="Gap" danger />
         </div>
-        <label className="flex items-center gap-2 text-[11px]">
+        <div className="relative flex items-center gap-2 text-[11px]">
           <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
           <span className="font-mono uppercase tracking-wider text-muted-foreground text-[10px]">Sort</span>
-          <select
-            value={sortKey}
-            onChange={(e) => onSortChange(e.target.value as SortKey)}
-            className="flex-1 bg-background border border-hairline rounded px-2 py-1 text-xs focus:outline-none focus:border-primary"
+          <button
+            type="button"
+            onClick={() => setSortOpen((open) => !open)}
+            className="flex-1 min-w-0 bg-background border border-hairline rounded px-2 py-1 text-xs text-left focus:outline-none focus:border-primary truncate"
+            aria-haspopup="listbox"
+            aria-expanded={sortOpen}
           >
-            <option value="rating">Highest Rating (Google Maps)</option>
-            <option value="risk">Lowest Hygiene Score (Risk Alert)</option>
-            <option value="distance">Closest to Map Center</option>
-          </select>
-        </label>
+            {activeSortLabel}
+          </button>
+          {sortOpen && (
+            <div className="absolute left-14 right-0 top-8 z-50 overflow-hidden rounded border border-hairline bg-popover shadow-xl" role="listbox">
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => {
+                    onSortChange(option.value);
+                    setSortOpen(false);
+                  }}
+                  className={`block w-full px-2.5 py-2 text-left text-xs transition hover:bg-accent hover:text-accent-foreground ${
+                    option.value === sortKey ? "bg-primary/10 text-primary" : "text-foreground"
+                  }`}
+                  role="option"
+                  aria-selected={option.value === sortKey}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="px-4 pt-3 pb-2 text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-mono flex justify-between">
@@ -236,7 +281,15 @@ export function Sidebar({
         </span>
       </div>
 
-      <div ref={listWrapRef} className="flex-1 overflow-hidden">
+      <div
+        ref={listWrapRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden"
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          setScrollTop(el.scrollTop);
+          if (el.scrollTop + el.clientHeight >= el.scrollHeight - ROW_HEIGHT * 3) loadMore();
+        }}
+      >
         {isPending ? (
           <div className="space-y-0">
             {Array.from({ length: Math.max(1, Math.floor(listH / ROW_HEIGHT)) }).map((_, i) => (
@@ -248,27 +301,21 @@ export function Sidebar({
             No restaurants match these filters{boundsActive ? " in the current map view" : ""}.
           </div>
         ) : (
-          <List
-            key={deferredKey}
-            rowCount={rows.length + sentinelCount}
-            rowHeight={ROW_HEIGHT}
-            overscanCount={4}
-            style={{ height: listH, width: "100%" }}
-            rowComponent={Row}
-            rowProps={{
-              items:
-                sentinelCount > 0
-                  ? [...rows, ...Array.from({ length: sentinelCount }, () => undefined as any)]
-                  : rows,
-              selectedId,
-              onSelect,
-            }}
-            onRowsRendered={({ stopIndex }) => {
-              if (hasMore && stopIndex >= rows.length - 3) {
-                setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
-              }
-            }}
-          />
+          <div className="relative" style={{ height: rowItems.length * ROW_HEIGHT }}>
+            {virtualRows.map((_, offset) => {
+              const index = virtualStart + offset;
+              return (
+                <Row
+                  key={rowItems[index]?.id ?? `skeleton-${index}`}
+                  index={index}
+                  style={{ position: "absolute", top: index * ROW_HEIGHT, left: 0, right: 0, height: ROW_HEIGHT }}
+                  items={rowItems}
+                  selectedId={selectedId}
+                  onSelect={onSelect}
+                />
+              );
+            })}
+          </div>
         )}
       </div>
 
