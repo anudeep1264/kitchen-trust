@@ -44,7 +44,12 @@ export function MapView({
     return () => { active = false; };
   }, []);
 
-  if (!Comp || !city) {
+  const cityLat = Number(city?.default_latitude);
+  const cityLng = Number(city?.default_longitude);
+  const cityZoom = Number(city?.map_zoom_level);
+  const cityValid = !!city && Number.isFinite(cityLat) && Number.isFinite(cityLng);
+
+  if (!Comp || !cityValid) {
     return (
       <div className="h-full w-full flex items-center justify-center text-muted-foreground text-sm font-mono">
         LOADING MAP…
