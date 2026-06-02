@@ -74,7 +74,11 @@ export function MapView({
   function FlyTo({ c }: { c: City }) {
     const map = useMap();
     useEffect(() => {
-      map.flyTo([c.default_latitude, c.default_longitude], c.map_zoom_level, { duration: 1.2 });
+      const lat = Number(c.default_latitude);
+      const lng = Number(c.default_longitude);
+      const zoom = Number(c.map_zoom_level);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      map.flyTo([lat, lng], Number.isFinite(zoom) ? zoom : 12, { duration: 1.2 });
     }, [c.id]);
     return null;
   }
