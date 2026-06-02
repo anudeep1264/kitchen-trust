@@ -3,6 +3,17 @@ import { ZoomIn } from "lucide-react";
 import type { Restaurant, City, MapBounds } from "@/lib/kitchen-data";
 import { pinTone, isTransparencyGap, MIN_BOUNDS_ZOOM } from "@/lib/kitchen-data";
 
+const FALLBACK_ZOOM = 12;
+
+function finiteNumber(value: unknown): number | null {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function hasValidPosition(r: Restaurant): boolean {
+  return finiteNumber(r.latitude) !== null && finiteNumber(r.longitude) !== null;
+}
+
 export function MapView({
   restaurants,
   selectedId,
@@ -21,7 +32,7 @@ export function MapView({
   const [Comp, setComp] = useState<null | {
     MapContainer: any; TileLayer: any; Marker: any; Popup: any; L: any; Cluster: any; useMap: any; useMapEvents: any;
   }>(null);
-  const [zoom, setZoom] = useState<number>(city?.map_zoom_level ?? 12);
+  const [zoom, setZoom] = useState<number>(finiteNumber(city?.map_zoom_level) ?? FALLBACK_ZOOM);
 
   useEffect(() => {
     let active = true;
@@ -44,10 +55,10 @@ export function MapView({
     return () => { active = false; };
   }, []);
 
-  const cityLat = Number(city?.default_latitude);
-  const cityLng = Number(city?.default_longitude);
-  const cityZoom = Number(city?.map_zoom_level);
-  const cityValid = !!city && Number.isFinite(cityLat) && Number.isFinite(cityLng);
+  const cityLat = finiteNumber(city?.default_latitude);
+  const cityLng = finiteNumber(city?.default_longitude);
+  const cityZoom = finiteNumber(city?.map_zoom_level) ?? FALLBACK_ZOOM;
+  const cityValid = !!city && cityLat !== null && cityLng !== null;
 
   if (!Comp || !cityValid) {
     return (
@@ -58,6 +69,7 @@ export function MapView({
   }
 
   const { MapContainer, TileLayer, Marker, Popup, L, Cluster, useMap, useMapEvents } = Comp;
+  const visibleRestaurants = restaurants.filter(hasValidPosition);
 
   const makeIcon = (tone: "pass" | "warn" | "fail", grade: string, active: boolean, gap: boolean) =>
     L.divIcon({
@@ -79,12 +91,18 @@ export function MapView({
   function FlyTo({ c }: { c: City }) {
     const map = useMap();
     useEffect(() => {
-      const lat = Number(c.default_latitude);
-      const lng = Number(c.default_longitude);
-      const zoom = Number(c.map_zoom_level);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-      map.flyTo([lat, lng], Number.isFinite(zoom) ? zoom : 12, { duration: 1.2 });
-    }, [c.id]);
+      const lat = finiteNumber(c.default_latitude);
+      const lng = finiteNumber(c.default_longitude);
+      const zoom = finiteNumber(c.map_zoom_level) ?? FALLBACK_ZOOM;
+      if (lat === null || lng === null) return;
+
+      const frame = window.requestAnimationFrame(() => {
+        map.invalidateSize(false);
+        map.setView([lat, lng], zoom, { animate: false });
+      });
+
+      return () => window.cancelAnimationFrame(frame);
+    }, [c.id, c.default_latitude, c.default_longitude, c.map_zoom_level, map]);
     return null;
   }
 
@@ -120,8 +138,9 @@ export function MapView({
   return (
     <div className="relative h-full w-full">
       <MapContainer
+        key={city.id}
         center={[cityLat, cityLng]}
-        zoom={Number.isFinite(cityZoom) ? cityZoom : 12}
+        zoom={cityZoom}
         className="h-full w-full"
         zoomControl
       >
@@ -133,10 +152,10 @@ export function MapView({
         <BoundsTracker />
         {!tooFarOut && (
           <Cluster chunkedLoading iconCreateFunction={clusterIcon} showCoverageOnHover={false}>
-            {restaurants.map((r) => (
+            {visibleRestaurants.map((r) => (
               <Marker
                 key={r.id}
-                position={[r.latitude, r.longitude]}
+                position={[Number(r.latitude), Number(r.longitude)]}
                 icon={makeIcon(pinTone(r), r.inspection?.hygiene_grade ?? "?", selectedId === r.id, isTransparencyGap(r))}
                 eventHandlers={{ click: () => onSelect(r.id) }}
               >
