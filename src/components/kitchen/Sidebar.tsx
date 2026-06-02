@@ -17,6 +17,11 @@ export interface Filters {
 
 const PAGE_SIZE = 20;
 const ROW_HEIGHT = 104;
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "rating", label: "Highest Rating (Google Maps)" },
+  { value: "risk", label: "Lowest Hygiene Score (Risk Alert)" },
+  { value: "distance", label: "Closest to Map Center" },
+];
 
 type RowProps = {
   items: Restaurant[];
@@ -153,6 +158,8 @@ export function Sidebar({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [isPending, startTransition] = useTransition();
   const [deferredKey, setDeferredKey] = useState(0);
+  const [sortOpen, setSortOpen] = useState(false);
+  const activeSortLabel = SORT_OPTIONS.find((option) => option.value === sortKey)?.label ?? SORT_OPTIONS[0].label;
 
   // Reset pagination + show skeletons briefly when the dataset shape changes
   useEffect(() => {
@@ -211,19 +218,40 @@ export function Sidebar({
           <Toggle active={filters.transparencyGap} onClick={() => setFilters({ ...filters, transparencyGap: !filters.transparencyGap })}
                   icon={<Zap className="h-3 w-3" />} label="Gap" danger />
         </div>
-        <label className="flex items-center gap-2 text-[11px]">
+        <div className="relative flex items-center gap-2 text-[11px]">
           <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
           <span className="font-mono uppercase tracking-wider text-muted-foreground text-[10px]">Sort</span>
-          <select
-            value={sortKey}
-            onChange={(e) => onSortChange(e.target.value as SortKey)}
-            className="flex-1 bg-background border border-hairline rounded px-2 py-1 text-xs focus:outline-none focus:border-primary"
+          <button
+            type="button"
+            onClick={() => setSortOpen((open) => !open)}
+            className="flex-1 min-w-0 bg-background border border-hairline rounded px-2 py-1 text-xs text-left focus:outline-none focus:border-primary truncate"
+            aria-haspopup="listbox"
+            aria-expanded={sortOpen}
           >
-            <option value="rating">Highest Rating (Google Maps)</option>
-            <option value="risk">Lowest Hygiene Score (Risk Alert)</option>
-            <option value="distance">Closest to Map Center</option>
-          </select>
-        </label>
+            {activeSortLabel}
+          </button>
+          {sortOpen && (
+            <div className="absolute left-14 right-0 top-8 z-50 overflow-hidden rounded border border-hairline bg-popover shadow-xl" role="listbox">
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => {
+                    onSortChange(option.value);
+                    setSortOpen(false);
+                  }}
+                  className={`block w-full px-2.5 py-2 text-left text-xs transition hover:bg-accent hover:text-accent-foreground ${
+                    option.value === sortKey ? "bg-primary/10 text-primary" : "text-foreground"
+                  }`}
+                  role="option"
+                  aria-selected={option.value === sortKey}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="px-4 pt-3 pb-2 text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-mono flex justify-between">
