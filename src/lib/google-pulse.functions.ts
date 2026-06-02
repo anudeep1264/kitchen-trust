@@ -119,6 +119,7 @@ export const getGooglePlacePulse = createServerFn({ method: "POST" })
         source: "live",
       };
     } catch (err) {
+      console.error("Google Places request failed:", err);
       return {
         overall_google_rating: null,
         user_rating_count: null,
@@ -126,7 +127,7 @@ export const getGooglePlacePulse = createServerFn({ method: "POST" })
         flagged_cleanliness_keywords: [],
         sentiment_discrepancy_weight: 0,
         source: "error",
-        error: err instanceof Error ? err.message : "Unknown error",
+        error: "Live ratings temporarily unavailable",
       };
     }
   });
