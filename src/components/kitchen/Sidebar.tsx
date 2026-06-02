@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { List, type RowComponentProps } from "react-window";
 import { ShieldCheck, AlertTriangle, Star, MapPin, Cloud, Zap, ArrowUpDown } from "lucide-react";
 import type { Restaurant, SortKey } from "@/lib/kitchen-data";
@@ -172,6 +172,25 @@ export function Sidebar({
   const rows = sorted.slice(0, Math.min(visibleCount, sorted.length));
   const hasMore = visibleCount < sorted.length;
   const sentinelCount = hasMore ? Math.min(3, sorted.length - rows.length) : 0;
+  const rowItems = useMemo(
+    () =>
+      sentinelCount > 0
+        ? [...rows, ...Array.from({ length: sentinelCount }, () => undefined as unknown as Restaurant)]
+        : rows,
+    [rows, sentinelCount],
+  );
+  const rowProps = useMemo(
+    () => ({ items: rowItems, selectedId, onSelect }),
+    [rowItems, selectedId, onSelect],
+  );
+  const handleRowsRendered = useCallback(
+    ({ stopIndex }: { startIndex: number; stopIndex: number }) => {
+      if (hasMore && stopIndex >= rows.length - 3) {
+        setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
+      }
+    },
+    [hasMore, rows.length, sorted.length],
+  );
 
 
   // Measure list container so react-window has a height
@@ -283,19 +302,8 @@ export function Sidebar({
             overscanCount={4}
             style={{ height: listH, width: "100%" }}
             rowComponent={Row}
-            rowProps={{
-              items:
-                sentinelCount > 0
-                  ? [...rows, ...Array.from({ length: sentinelCount }, () => undefined as any)]
-                  : rows,
-              selectedId,
-              onSelect,
-            }}
-            onRowsRendered={({ stopIndex }) => {
-              if (hasMore && stopIndex >= rows.length - 3) {
-                setVisibleCount((v) => Math.min(v + PAGE_SIZE, sorted.length));
-              }
-            }}
+            rowProps={rowProps}
+            onRowsRendered={handleRowsRendered}
           />
         )}
       </div>
