@@ -44,7 +44,12 @@ export function MapView({
     return () => { active = false; };
   }, []);
 
-  if (!Comp || !city) {
+  const cityLat = Number(city?.default_latitude);
+  const cityLng = Number(city?.default_longitude);
+  const cityZoom = Number(city?.map_zoom_level);
+  const cityValid = !!city && Number.isFinite(cityLat) && Number.isFinite(cityLng);
+
+  if (!Comp || !cityValid) {
     return (
       <div className="h-full w-full flex items-center justify-center text-muted-foreground text-sm font-mono">
         LOADING MAP…
@@ -74,7 +79,11 @@ export function MapView({
   function FlyTo({ c }: { c: City }) {
     const map = useMap();
     useEffect(() => {
-      map.flyTo([c.default_latitude, c.default_longitude], c.map_zoom_level, { duration: 1.2 });
+      const lat = Number(c.default_latitude);
+      const lng = Number(c.default_longitude);
+      const zoom = Number(c.map_zoom_level);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      map.flyTo([lat, lng], Number.isFinite(zoom) ? zoom : 12, { duration: 1.2 });
     }, [c.id]);
     return null;
   }
@@ -111,8 +120,8 @@ export function MapView({
   return (
     <div className="relative h-full w-full">
       <MapContainer
-        center={[city.default_latitude, city.default_longitude]}
-        zoom={city.map_zoom_level}
+        center={[cityLat, cityLng]}
+        zoom={Number.isFinite(cityZoom) ? cityZoom : 12}
         className="h-full w-full"
         zoomControl
       >
