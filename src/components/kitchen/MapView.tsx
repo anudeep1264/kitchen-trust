@@ -120,9 +120,11 @@ export function MapView({
   return (
     <div className="relative h-full w-full">
       <MapContainer
-        center={[city.default_latitude, city.default_longitude]}
-        zoom={city.map_zoom_level}
+        center={[cityLat, cityLng]}
+        zoom={Number.isFinite(cityZoom) ? cityZoom : 12}
         className="h-full w-full"
+        zoomControl
+      >
         zoomControl
       >
         <TileLayer
