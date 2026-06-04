@@ -126,11 +126,10 @@ function Dashboard() {
       Math.abs(committedBounds.west - liveBounds.west) > 0.005);
 
   return (
-    <>
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-background animate-fade-in">
       {!splashDismissed && (
         <Splash ready={!loading} onEnter={() => setSplashDismissed(true)} />
       )}
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-background animate-fade-in">
       <TopBar
         cities={cities}
         activeCityId={activeCityId}
@@ -221,7 +220,6 @@ function Dashboard() {
         </button>
       )}
     </div>
-    </>
   );
 }
 
