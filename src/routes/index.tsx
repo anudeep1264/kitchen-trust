@@ -19,6 +19,7 @@ import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
 import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
 import { TopBar } from "@/components/kitchen/TopBar";
 import { GlobalCompareBar } from "@/components/kitchen/GlobalCompareBar";
+import { Splash } from "@/components/kitchen/Splash";
 
 const indexSearchSchema = z.object({
   city: fallback(z.string(), "").default(""),
@@ -52,6 +53,7 @@ function Dashboard() {
   });
   const [sortKey, setSortKey] = useState<SortKey>("rating");
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
+  const [splashDismissed, setSplashDismissed] = useState(false);
 
   // Live map state
   const [liveBounds, setLiveBounds] = useState<MapBounds | null>(null);
@@ -124,7 +126,11 @@ function Dashboard() {
       Math.abs(committedBounds.west - liveBounds.west) > 0.005);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-background">
+    <>
+      {!splashDismissed && (
+        <Splash ready={!loading} onEnter={() => setSplashDismissed(true)} />
+      )}
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-background animate-fade-in">
       <TopBar
         cities={cities}
         activeCityId={activeCityId}
@@ -215,6 +221,7 @@ function Dashboard() {
         </button>
       )}
     </div>
+    </>
   );
 }
 
