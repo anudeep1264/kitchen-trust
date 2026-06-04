@@ -19,6 +19,7 @@ import { Sidebar, type Filters } from "@/components/kitchen/Sidebar";
 import { DetailDrawer } from "@/components/kitchen/DetailDrawer";
 import { TopBar } from "@/components/kitchen/TopBar";
 import { GlobalCompareBar } from "@/components/kitchen/GlobalCompareBar";
+import { Splash } from "@/components/kitchen/Splash";
 
 const indexSearchSchema = z.object({
   city: fallback(z.string(), "").default(""),
