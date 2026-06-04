@@ -53,6 +53,7 @@ function Dashboard() {
   });
   const [sortKey, setSortKey] = useState<SortKey>("rating");
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
+  const [splashDismissed, setSplashDismissed] = useState(false);
 
   // Live map state
   const [liveBounds, setLiveBounds] = useState<MapBounds | null>(null);
