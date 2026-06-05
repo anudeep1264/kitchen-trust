@@ -58,27 +58,27 @@ export function Splash({ ready, onEnter }: SplashProps) {
         style={{
           backgroundImage:
             "linear-gradient(rgba(232,217,168,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(232,217,168,0.6) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
+          backgroundSize: "48px 48px",
         }}
       />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_0%,_rgba(0,0,0,0.55)_100%)]" />
 
-      <div className="relative h-full w-full overflow-y-auto">
+      <div className="relative h-full w-full overflow-y-auto overscroll-contain">
         <div className="min-h-full flex flex-col">
           {/* Header strip */}
-          <header className="flex items-center justify-between px-6 md:px-10 py-5 border-b border-white/5">
-            <div className="flex items-center gap-3">
-              <div className="h-7 w-7 rounded-sm border border-[#D4AF37]/50 grid place-items-center">
-                <span className="font-mono text-[10px] text-[#D4AF37] tracking-widest">KT</span>
+          <header className="flex items-center justify-between gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-5 border-b border-white/5">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 rounded-sm border border-[#D4AF37]/50 grid place-items-center">
+                <span className="font-mono text-[9px] sm:text-[10px] text-[#D4AF37] tracking-widest">KT</span>
               </div>
-              <div className="leading-tight">
-                <div className="text-[13px] font-semibold tracking-tight text-slate-100">KitchenTrust</div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-slate-500">
+              <div className="leading-tight min-w-0">
+                <div className="text-xs sm:text-[13px] font-semibold tracking-tight text-slate-100 truncate">KitchenTrust</div>
+                <div className="font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.22em] sm:tracking-[0.25em] text-slate-500 truncate">
                   Intelligence Platform
                 </div>
               </div>
             </div>
-            <div className="hidden sm:flex items-center gap-5 font-mono text-[10px] uppercase tracking-[0.25em] text-slate-500">
+            <div className="flex items-center gap-3 sm:gap-5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-slate-500 shrink-0">
               <span className="flex items-center gap-1.5">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
@@ -86,30 +86,30 @@ export function Splash({ ready, onEnter }: SplashProps) {
                 </span>
                 Live
               </span>
-              <span>{timestamp}</span>
+              <span className="hidden md:inline">{timestamp}</span>
             </div>
           </header>
 
           {/* Main */}
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
             {/* LEFT — Brand + Enso */}
-            <div className="relative lg:col-span-5 flex flex-col justify-between p-8 md:p-12 lg:p-14 min-h-[55vh] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-white/5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#D4AF37]/80 flex items-center gap-2">
-                <span className="h-px w-8 bg-[#D4AF37]/40" />
+            <div className="relative lg:col-span-5 flex flex-col justify-between gap-8 sm:gap-10 p-6 sm:p-8 md:p-12 lg:p-14 border-b lg:border-b-0 lg:border-r border-white/5">
+              <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#D4AF37]/80 flex items-center gap-2">
+                <span className="h-px w-6 sm:w-8 bg-[#D4AF37]/40" />
                 Volume 02 · Edition MMXXVI
               </div>
 
-              <div className="flex items-center justify-center my-10 lg:my-0">
+              <div className="flex items-center justify-center">
                 <EnsoMark />
               </div>
 
               <div>
-                <h1 className="font-serif text-[40px] md:text-[56px] leading-[1.02] tracking-tight text-slate-100">
+                <h1 className="font-serif text-[32px] sm:text-[44px] md:text-[56px] leading-[1.05] tracking-tight text-slate-100">
                   Hygiene,
                   <br />
                   <span className="italic text-[#E8D9A8]">made legible.</span>
                 </h1>
-                <p className="mt-5 max-w-md text-[13.5px] leading-relaxed text-slate-400">
+                <p className="mt-4 sm:mt-5 max-w-md text-[12.5px] sm:text-[13.5px] leading-relaxed text-slate-400">
                   A geospatial intelligence layer that reconciles municipal food-safety records
                   with consumer review platforms — for travelers, regulators, and operators who
                   refuse to choose between data and design.
@@ -118,15 +118,15 @@ export function Splash({ ready, onEnter }: SplashProps) {
             </div>
 
             {/* RIGHT — Manifesto + Stats */}
-            <div className="lg:col-span-7 p-8 md:p-12 lg:p-14 flex flex-col gap-8">
+            <div className="lg:col-span-7 p-6 sm:p-8 md:p-12 lg:p-14 flex flex-col gap-6 sm:gap-8">
               {/* Stats grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/5 border border-white/5 rounded-sm overflow-hidden">
                 {STATS.map((s) => (
-                  <div key={s.label} className="bg-[#1A1C1E] p-4">
-                    <div className="font-serif text-2xl md:text-3xl text-slate-100 tracking-tight">
+                  <div key={s.label} className="bg-[#1A1C1E] p-3.5 sm:p-4">
+                    <div className="font-serif text-xl sm:text-2xl md:text-3xl text-slate-100 tracking-tight">
                       {s.value}
                     </div>
-                    <div className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.2em] text-slate-500">
+                    <div className="mt-1 font-mono text-[9px] sm:text-[9.5px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-slate-500">
                       {s.label}
                     </div>
                   </div>
@@ -134,7 +134,7 @@ export function Splash({ ready, onEnter }: SplashProps) {
               </div>
 
               {/* Three pillars */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                 <Pillar
                   index="01"
                   icon={<Database className="h-3.5 w-3.5" />}
@@ -156,18 +156,18 @@ export function Splash({ ready, onEnter }: SplashProps) {
               </div>
 
               {/* Compliance + CTA */}
-              <div className="mt-auto rounded-sm border border-white/5 bg-white/[0.015] p-5 md:p-6">
-                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-slate-400 mb-4">
+              <div className="mt-auto rounded-sm border border-white/5 bg-white/[0.015] p-4 sm:p-5 md:p-6 backdrop-blur-md">
+                <div className="flex items-center gap-2 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.25em] text-slate-400 mb-3 sm:mb-4">
                   <Globe2 className="h-3 w-3 text-[#D4AF37]/80" />
                   Compliance frameworks tracked
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5 sm:mb-6">
                   {COMPLIANCE.map((c) => (
                     <div key={c.code} className="border-l border-[#D4AF37]/30 pl-3">
-                      <div className="font-mono text-[11px] tracking-wider text-[#E8D9A8]">
+                      <div className="font-mono text-[10.5px] sm:text-[11px] tracking-wider text-[#E8D9A8]">
                         {c.code}
                       </div>
-                      <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500 mt-0.5">
+                      <div className="font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-slate-500 mt-0.5">
                         {c.region}
                       </div>
                     </div>
@@ -175,7 +175,7 @@ export function Splash({ ready, onEnter }: SplashProps) {
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-white/5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-slate-500">
+                  <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.25em] text-slate-500">
                     {canEnter ? (
                       <span className="text-emerald-400/80">● System ready</span>
                     ) : (
@@ -187,7 +187,7 @@ export function Splash({ ready, onEnter }: SplashProps) {
                   <button
                     onClick={handleEnter}
                     disabled={!canEnter}
-                    className="group inline-flex items-center justify-center gap-3 px-5 py-3 rounded-sm bg-[#D4AF37] text-[#1A1C1E] font-mono text-[11px] uppercase tracking-[0.25em] font-semibold transition-all duration-300 hover:bg-[#E8D9A8] disabled:bg-slate-800/50 disabled:text-slate-600 disabled:cursor-not-allowed"
+                    className="group inline-flex items-center justify-center gap-3 px-4 sm:px-5 py-3 rounded-sm bg-[#D4AF37] text-[#1A1C1E] font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.25em] font-semibold transition-all duration-300 hover:bg-[#E8D9A8] disabled:bg-slate-800/50 disabled:text-slate-600 disabled:cursor-not-allowed w-full sm:w-auto"
                   >
                     Enter Dashboard
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 group-disabled:translate-x-0" />
@@ -197,9 +197,9 @@ export function Splash({ ready, onEnter }: SplashProps) {
             </div>
           </div>
 
-          <footer className="px-6 md:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center font-mono text-[9.5px] tracking-[0.2em] uppercase text-slate-600 border-t border-white/5">
+          <footer className="px-4 sm:px-6 md:px-10 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 text-center font-mono text-[8.5px] sm:text-[9.5px] tracking-[0.18em] sm:tracking-[0.2em] uppercase text-slate-600 border-t border-white/5">
             <span>KitchenTrust v2.0 · Geospatial Open-Data Engine</span>
-            <span>Engineered for Global Consumer Safety Transparency</span>
+            <span className="hidden sm:inline">Engineered for Global Consumer Safety Transparency</span>
           </footer>
         </div>
       </div>
@@ -219,20 +219,20 @@ function Pillar({
   body: string;
 }) {
   return (
-    <div className="group relative rounded-sm border border-white/5 bg-white/[0.015] p-5 hover:border-[#D4AF37]/30 transition-colors duration-300">
-      <div className="flex items-center justify-between mb-3">
-        <span className="font-mono text-[10px] tracking-[0.25em] text-slate-500">{index}</span>
+    <div className="group relative rounded-sm border border-white/5 bg-white/[0.015] p-4 sm:p-5 hover:border-[#D4AF37]/30 transition-colors duration-300">
+      <div className="flex items-center justify-between mb-2.5 sm:mb-3">
+        <span className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.25em] text-slate-500">{index}</span>
         <span className="text-[#D4AF37]/70">{icon}</span>
       </div>
-      <div className="font-serif text-lg text-slate-100 tracking-tight">{title}</div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-400">{body}</p>
+      <div className="font-serif text-base sm:text-lg text-slate-100 tracking-tight">{title}</div>
+      <p className="mt-1.5 sm:mt-2 text-[12px] sm:text-[12.5px] leading-relaxed text-slate-400">{body}</p>
     </div>
   );
 }
 
 function EnsoMark() {
   return (
-    <div className="relative w-[240px] h-[240px] md:w-[280px] md:h-[280px]">
+    <div className="relative w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] md:w-[260px] md:h-[260px] lg:w-[280px] lg:h-[280px]">
       <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
         <defs>
           <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -258,11 +258,11 @@ function EnsoMark() {
       </svg>
       <div className="absolute inset-0 grid place-items-center">
         <div className="text-center">
-          <div className="font-mono text-[9px] uppercase tracking-[0.5em] text-[#D4AF37]/80">
+          <div className="font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.45em] sm:tracking-[0.5em] text-[#D4AF37]/80">
             Est · 2026
           </div>
-          <div className="font-serif text-2xl text-slate-100 mt-2 tracking-tight">KT</div>
-          <div className="font-mono text-[9px] uppercase tracking-[0.45em] text-slate-500 mt-2">
+          <div className="font-serif text-xl sm:text-2xl text-slate-100 mt-1.5 sm:mt-2 tracking-tight">KT</div>
+          <div className="font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.4em] sm:tracking-[0.45em] text-slate-500 mt-1.5 sm:mt-2">
             Trust Index
           </div>
         </div>
